@@ -3,7 +3,7 @@
   "version": "1.0.2+18",
   "name": "@string/app_name",
   "lang": "system",
-  "icon": "res/app_icon.svg",
+  "icon": "res/app_icon.png",
   "scenes": { "glasses": "always", "phone": "flexible" },
   "permissions": ["microphone"],
   "networkHosts": ["127.0.0.1", "cnapi.ttlock.com"]
