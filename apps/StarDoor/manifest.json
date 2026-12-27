@@ -1,0 +1,10 @@
+{
+  "package": "com.ettiancoder.xinghedoor",
+  "version": "1.0.1+16",
+  "name": "@string/app_name",
+  "lang": "system",
+  "icon": "res/app_icon.svg",
+  "scenes": { "glasses": "always", "phone": "flexible" },
+  "permissions": ["microphone"],
+  "networkHosts": ["127.0.0.1", "cnapi.ttlock.com"]
+}

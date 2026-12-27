@@ -1,0 +1,10 @@
+plugins { id 'com.android.application' }
+apply from: rootProject.file('daily.gradle')
+android {
+    namespace 'com.ettiancoder.xinghecloud'
+    defaultConfig {
+        applicationId 'com.ettiancoder.xinghecloud'
+        versionCode 11
+        versionName '0.8.2'
+    }
+}

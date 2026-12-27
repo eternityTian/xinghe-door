@@ -1,0 +1,11 @@
+<resources>
+    <string name="import_window">USB 导入 · 90 秒内有效</string>
+    <string name="import_help">请在 Mac 导入工具输入以上 12 位口令。保持此页亮屏，离开将取消。</string>
+    <string name="grant_info">本机授权至 %1$s\n原钥匙到期 %2$s\n%3$s</string>
+    <string name="offline_risk">离线无法实时获知撤权，请及时清除。</string>
+    <string name="broadcast_risk">广播可能被伪造或滞后，仅供参考。</string>
+    <string name="check_help">在眼镜上查询电量，第二行应显示「请在星河助手重新导入钥匙」。自检不使用蓝牙。</string>
+    <string name="sync_clock">请打开自动设置时间并联网。当前授权截止 %1$s</string>
+    <string name="expiry">上次授权截止 %1$s。请通过 USB 重新导入授权。</string>
+    <string name="setup">先在「星河配对」生成配对码并与眼镜配对，再通过 USB 导入本人门锁授权。</string>
+</resources>

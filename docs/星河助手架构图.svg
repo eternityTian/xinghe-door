@@ -1,0 +1,340 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1130" viewBox="0 0 1920 1130" role="img" aria-labelledby="title description" stroke-linecap="round" stroke-linejoin="round" xml:lang="zh-CN">
+<title id="title">星河助手 · 语音开锁系统架构</title><desc id="description">雷鸟 iO 收音。手机雷鸟 App 中的星河开门通过本机 TCP 向星河配对提交签名请求。星河助手经 Binder 收到请求并通过通通锁 SDK 蓝牙开锁。结果沿原路返回。星河续期独立通过 HTTPS 访问通通锁中国站核验授权。重启后首次解锁只恢复待命。</desc>
+<rect x="0" y="0" width="1920" height="1130" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<g id="heading">
+<g id="brand" transform="translate(47 33)">
+<rect x="0" y="0" width="68" height="68" rx="19" fill="#132F46" stroke="none" stroke-width="1.5"/>
+<path d="M11 55H57M16 55V14Q16 11 19 11H48Q51 11 51 14V20M25 16L40 22V55M50 46V55" fill="none" stroke="#ffffff" stroke-width="3.8" />
+<path d="M51 20q2.08 10.92 13 13q-10.92 2.08 -13 13q-2.08 -10.92 -13 -13q10.92 -2.08 13 -13Z" fill="#4ed1bc" stroke="none" stroke-width="0" />
+<circle cx="33" cy="37" r="2.6" fill="#4ed1bc" stroke="none" stroke-width="2"/>
+</g>
+<text x="135" y="83" text-anchor="start" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="650" font-size="46" fill="#132F46" >星河助手</text>
+<path d="M346 46L346 89" fill="none" stroke="#b5c8d7" stroke-width="2" />
+<text x="374" y="81" text-anchor="start" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" font-size="37" fill="#132F46" >语音开锁系统架构</text>
+<path d="M1126 68L1181 68" fill="none" stroke="#007b73" stroke-width="3.5" />
+<path d="M1170 75.15L1181 68L1170 60.85" fill="none" stroke="#007b73" stroke-width="3.5" />
+<text x="1196" y="76" text-anchor="start" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="550" font-size="23" fill="#132F46" >开锁请求</text>
+<path d="M1419 68L1364 68" fill="none" stroke="#546c86" stroke-width="2.9" />
+<path d="M1375 60.85L1364 68L1375 75.15" fill="none" stroke="#546c86" stroke-width="2.9" />
+<text x="1434" y="76" text-anchor="start" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="550" font-size="23" fill="#132F46" >结果返回</text>
+<path d="M1604 68L1659 68" fill="none" stroke="#6648b6" stroke-width="3.1" stroke-dasharray="9 9"/>
+<path d="M1648 75.15L1659 68L1648 60.85" fill="none" stroke="#6648b6" stroke-width="3.1" />
+<text x="1674" y="76" text-anchor="start" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="550" font-size="23" fill="#132F46" >授权核验与续期</text>
+</g>
+<g id="android-boundary">
+<rect x="304" y="138" width="1288" height="914" rx="47" fill="#dfebf4" stroke="none" stroke-width="1.5"/>
+<rect x="304" y="130" width="1288" height="914" rx="47" fill="#f3f7fb" stroke="#b5c8d7" stroke-width="2"/>
+<rect x="296" y="237" width="8" height="57" rx="4" fill="#b8c9d7" stroke="none" stroke-width="1.5"/>
+<rect x="296" y="471" width="8" height="35" rx="4" fill="#b8c9d7" stroke="none" stroke-width="1.5"/>
+<rect x="1592" y="232" width="8" height="42" rx="4" fill="#b8c9d7" stroke="none" stroke-width="1.5"/>
+<rect x="1587" y="284" width="8" height="24" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<rect x="301" y="305" width="7" height="36" rx="0" fill="#f3f7fb" stroke="none" stroke-width="1.5"/>
+<rect x="1587" y="305" width="8" height="36" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<rect x="301" y="413" width="7" height="36" rx="0" fill="#f3f7fb" stroke="none" stroke-width="1.5"/>
+<rect x="1587" y="413" width="8" height="36" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<rect x="1587" y="763" width="8" height="36" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<rect x="1587" y="872" width="8" height="36" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<rect x="351" y="165" width="23" height="37" rx="5" fill="none" stroke="#405b70" stroke-width="2.4"/>
+<path d="M359 197L366 197" fill="none" stroke="#405b70" stroke-width="2.2" />
+<text x="389" y="194" text-anchor="start" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" font-size="26" fill="#132F46" >Android 手机</text>
+<text x="580" y="194" text-anchor="start" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="500" font-size="22" fill="#405b70" >Redmi Note 14 Pro+  ·  Android 16</text>
+<rect x="923" y="150" width="60" height="8" rx="4" fill="#c0d1df" stroke="none" stroke-width="1.5"/>
+<circle cx="998" cy="154" r="4" fill="#abc0d1" stroke="none" stroke-width="2"/>
+<text x="1546" y="194" text-anchor="end" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="500" font-size="22" fill="#405b70" >雷鸟 App 宿主  +  3 个独立应用</text>
+<path d="M349 227L1547 227" fill="none" stroke="#c9d9e6" stroke-width="1.6" />
+</g>
+<g id="rapp" transform="translate(518 367) scale(1)">
+<g id="rapp-underside" transform="matrix(1 0.205 -0.58 0.68 -45 -32)">
+<rect x="8" y="14" width="160" height="132" rx="22" fill="#ccdeeb" stroke="#71879b" stroke-width="2.3"/>
+<path d="M0 111L8 125L35 125L15 105Z M160 22L168 36L157 43Z" fill="#ccdeeb" stroke="none" stroke-width="0" />
+<path d="M0 111L8 125" fill="none" stroke="#71879b" stroke-width="2.3" />
+<path d="M160 22L168 36" fill="none" stroke="#71879b" stroke-width="2.3" />
+<rect x="0" y="0" width="160" height="132" rx="22" fill="#e3edf5" stroke="#71879b" stroke-width="2.3"/>
+</g>
+<g id="rapp-surface" transform="matrix(1 0.205 -0.58 0.68 -45 -72)">
+<rect x="8" y="14" width="160" height="132" rx="22" fill="#a3d6cc" stroke="#086c70" stroke-width="2.3"/>
+<path d="M0 111L8 125L35 125L15 105Z M160 22L168 36L157 43Z" fill="#a3d6cc" stroke="none" stroke-width="0" />
+<path d="M0 111L8 125" fill="none" stroke="#086c70" stroke-width="2.3" />
+<path d="M160 22L168 36" fill="none" stroke="#086c70" stroke-width="2.3" />
+<rect x="0" y="0" width="160" height="132" rx="22" fill="#e4faf5" stroke="#086c70" stroke-width="2.3"/>
+</g>
+<g id="rapp-symbol" transform="matrix(1 0.205 -0.58 0.68 -45 -72)">
+<rect x="15" y="15" width="130" height="102" rx="13" fill="#fafffe" stroke="#086c70" stroke-width="2.25"/>
+<path d="M15 42H145" fill="none" stroke="#086c70" stroke-width="2" />
+<circle cx="29" cy="29" r="2.8" fill="#007b73" stroke="none" stroke-width="2"/>
+<circle cx="39" cy="29" r="2.8" fill="#086c70" stroke="none" stroke-width="2"/>
+<circle cx="49" cy="29" r="2.8" fill="#086c70" stroke="none" stroke-width="2"/>
+<path d="M33 72.5L33 83.5" fill="none" stroke="#132F46" stroke-width="6" />
+<path d="M44.7 64.5L44.7 91.5" fill="none" stroke="#132F46" stroke-width="6" />
+<path d="M56.4 56L56.4 100" fill="none" stroke="#132F46" stroke-width="6" />
+<path d="M68.1 64L68.1 92" fill="none" stroke="#132F46" stroke-width="6" />
+<path d="M79.8 46.5L79.8 109.5" fill="none" stroke="#007b73" stroke-width="6" />
+<path d="M91.5 56.5L91.5 99.5" fill="none" stroke="#132F46" stroke-width="6" />
+<path d="M103.19999999999999 66L103.19999999999999 90" fill="none" stroke="#132F46" stroke-width="6" />
+<path d="M114.89999999999999 61L114.89999999999999 95" fill="none" stroke="#132F46" stroke-width="6" />
+<path d="M126.6 72.5L126.6 83.5" fill="none" stroke="#132F46" stroke-width="6" />
+</g>
+<path d="M25 71L29 72" fill="none" stroke="#086c70" stroke-width="3.1" />
+<path d="M35 73L39 74" fill="none" stroke="#086c70" stroke-width="3.1" />
+<path d="M45 75L49 76" fill="none" stroke="#086c70" stroke-width="3.1" />
+</g>
+<g id="relay" transform="translate(946 367) scale(1)">
+<g id="relay-underside" transform="matrix(1 0.205 -0.58 0.68 -45 -32)">
+<rect x="8" y="14" width="160" height="132" rx="22" fill="#ccdeeb" stroke="#71879b" stroke-width="2.3"/>
+<path d="M0 111L8 125L35 125L15 105Z M160 22L168 36L157 43Z" fill="#ccdeeb" stroke="none" stroke-width="0" />
+<path d="M0 111L8 125" fill="none" stroke="#71879b" stroke-width="2.3" />
+<path d="M160 22L168 36" fill="none" stroke="#71879b" stroke-width="2.3" />
+<rect x="0" y="0" width="160" height="132" rx="22" fill="#e3edf5" stroke="#71879b" stroke-width="2.3"/>
+</g>
+<g id="relay-surface" transform="matrix(1 0.205 -0.58 0.68 -45 -72)">
+<rect x="8" y="14" width="160" height="132" rx="22" fill="#afdbd7" stroke="#086c70" stroke-width="2.3"/>
+<path d="M0 111L8 125L35 125L15 105Z M160 22L168 36L157 43Z" fill="#afdbd7" stroke="none" stroke-width="0" />
+<path d="M0 111L8 125" fill="none" stroke="#086c70" stroke-width="2.3" />
+<path d="M160 22L168 36" fill="none" stroke="#086c70" stroke-width="2.3" />
+<rect x="0" y="0" width="160" height="132" rx="22" fill="#edfaf7" stroke="#086c70" stroke-width="2.3"/>
+</g>
+<g id="relay-symbol" transform="matrix(1 0.205 -0.58 0.68 -45 -72)">
+<path d="M22 70H55M106 70H139M80 17V38M80 94V115" fill="none" stroke="#086c70" stroke-width="2.5" />
+<circle cx="19" cy="70" r="4.3" fill="#ffffff" stroke="#086c70" stroke-width="2.3"/>
+<circle cx="141" cy="70" r="4.3" fill="#ffffff" stroke="#086c70" stroke-width="2.3"/>
+<circle cx="80" cy="16" r="4.3" fill="#ffffff" stroke="#086c70" stroke-width="2.3"/>
+<circle cx="80" cy="116" r="4.3" fill="#ffffff" stroke="#086c70" stroke-width="2.3"/>
+<g id="coupling" transform="rotate(-33 80 66)">
+<rect x="23" y="44" width="70" height="44" rx="22" fill="#d1f6eb" stroke="#132F46" stroke-width="9"/>
+<rect x="67" y="44" width="70" height="44" rx="22" fill="#ebfffa" stroke="#007b73" stroke-width="9"/>
+<path d="M49 66H111" fill="none" stroke="#ffffff" stroke-width="13" />
+<path d="M49 66H111" fill="none" stroke="#163e51" stroke-width="7" />
+</g>
+</g>
+<path d="M25 71L29 72" fill="none" stroke="#086c70" stroke-width="3.1" />
+<path d="M35 73L39 74" fill="none" stroke="#086c70" stroke-width="3.1" />
+<path d="M45 75L49 76" fill="none" stroke="#086c70" stroke-width="3.1" />
+</g>
+<g id="controller" transform="translate(1372 367) scale(1)">
+<g id="controller-underside" transform="matrix(1 0.205 -0.58 0.68 -45 -32)">
+<rect x="8" y="14" width="160" height="132" rx="22" fill="#ccdeeb" stroke="#71879b" stroke-width="2.3"/>
+<path d="M0 111L8 125L35 125L15 105Z M160 22L168 36L157 43Z" fill="#ccdeeb" stroke="none" stroke-width="0" />
+<path d="M0 111L8 125" fill="none" stroke="#71879b" stroke-width="2.3" />
+<path d="M160 22L168 36" fill="none" stroke="#71879b" stroke-width="2.3" />
+<rect x="0" y="0" width="160" height="132" rx="22" fill="#e3edf5" stroke="#71879b" stroke-width="2.3"/>
+</g>
+<g id="controller-surface" transform="matrix(1 0.205 -0.58 0.68 -45 -72)">
+<rect x="8" y="14" width="160" height="132" rx="22" fill="#0e344a" stroke="#132F46" stroke-width="2.3"/>
+<path d="M0 111L8 125L35 125L15 105Z M160 22L168 36L157 43Z" fill="#0e344a" stroke="none" stroke-width="0" />
+<path d="M0 111L8 125" fill="none" stroke="#132F46" stroke-width="2.3" />
+<path d="M160 22L168 36" fill="none" stroke="#132F46" stroke-width="2.3" />
+<rect x="0" y="0" width="160" height="132" rx="22" fill="#19465a" stroke="#132F46" stroke-width="2.3"/>
+</g>
+<g id="controller-symbol" transform="matrix(1 0.205 -0.58 0.68 -45 -72)">
+<path d="M16 37H40M120 37H144" fill="none" stroke="#8bc9ca" stroke-width="2" />
+<circle cx="15" cy="37" r="3" fill="#baf3dc" stroke="none" stroke-width="2"/>
+<circle cx="145" cy="37" r="3" fill="#baf3dc" stroke="none" stroke-width="2"/>
+<path d="M16 65H40M120 65H144" fill="none" stroke="#8bc9ca" stroke-width="2" />
+<circle cx="15" cy="65" r="3" fill="#baf3dc" stroke="none" stroke-width="2"/>
+<circle cx="145" cy="65" r="3" fill="#baf3dc" stroke="none" stroke-width="2"/>
+<path d="M16 93H40M120 93H144" fill="none" stroke="#8bc9ca" stroke-width="2" />
+<circle cx="15" cy="93" r="3" fill="#baf3dc" stroke="none" stroke-width="2"/>
+<circle cx="145" cy="93" r="3" fill="#baf3dc" stroke="none" stroke-width="2"/>
+<path d="M80 10C99 23 110 24 129 26V60C128 89 110 108 80 123C50 108 32 89 31 60V26Q59 23 80 10Z" fill="#baf3dc" stroke="#163e51" stroke-width="3.4" />
+<path d="M80 21C95 30 106 32 118 34V59C118 84 103 98 80 111C57 98 42 84 42 59V34Q64 31 80 21Z" fill="none" stroke="#086c70" stroke-width="2.2" />
+<circle cx="80" cy="55" r="13" fill="#132F46" stroke="none" stroke-width="2"/>
+<path d="M75 62L70 87H90L85 62Z" fill="#132F46" stroke="none" stroke-width="0" />
+</g>
+<path d="M25 71L29 72" fill="none" stroke="#132F46" stroke-width="3.1" />
+<path d="M35 73L39 74" fill="none" stroke="#132F46" stroke-width="3.1" />
+<path d="M45 75L49 76" fill="none" stroke="#132F46" stroke-width="3.1" />
+</g>
+<g id="rayneo-glasses" transform="translate(26 289) scale(.91)">
+<path d="M11 62L62 14Q70 6 84 8L139 19Q145 22 140 29L86 24Q81 24 78 29L29 88Z" fill="#e3eff5" stroke="#132F46" stroke-width="3" />
+<path d="M224 93L238 48Q240 34 226 31L167 21Q160 20 159 28L215 45Q219 46 217 53L207 98Z" fill="#dce9ef" stroke="#132F46" stroke-width="3" />
+<path d="M19 63L70 16L87 19L39 75Z" fill="#163e51" stroke="#132F46" stroke-width="3" />
+<ellipse cx="58" cy="36" rx="9" ry="8" fill="#4ed1bc" stroke="#163e51" stroke-width="2.6"/>
+<path d="M5 56Q39 50 103 73L111 78Q122 75 136 80Q164 76 227 92L236 95L234 118L223 122Q213 171 190 169L149 160Q130 157 126 136L120 111Q115 102 109 110L101 130Q93 151 69 145L37 135Q15 129 12 107L10 85L4 80Z" fill="#163e51" stroke="#132F46" stroke-width="3" />
+<path d="M21 77Q58 69 102 91L94 124Q90 138 69 134L37 124Q23 119 23 106Z" fill="#dff8f1" stroke="#007b73" stroke-width="2" />
+<path d="M134 100Q158 89 221 106L212 140Q206 158 190 157L153 149Q140 146 138 133Z" fill="#dff8f1" stroke="#007b73" stroke-width="2" />
+<path d="M30 108L57 81M43 119L76 86M150 131L178 100M163 139L196 105" fill="none" stroke="#ffffff" stroke-width="5.5" />
+<path d="M139 89L212 100" fill="none" stroke="#71bbbc" stroke-width="1.8" />
+<circle cx="13" cy="68" r="3.5" fill="#4ed1bc" stroke="none" stroke-width="2"/>
+<circle cx="227" cy="104" r="2.8" fill="#4ed1bc" stroke="none" stroke-width="2"/>
+<path d="M40 160Q57 176 76 166M34 172Q57 192 83 177" fill="none" stroke="#007b73" stroke-width="3" />
+</g>
+<g id="physical-lock" transform="translate(1820 360) scale(.84)">
+<g id="lock-body" transform="matrix(1 0.165 0 1 -32 -119)">
+<rect x="10" y="-6" width="95" height="219" rx="22" fill="#bbcfdc" stroke="#132F46" stroke-width="2.5"/>
+<rect x="0" y="0" width="95" height="219" rx="22" fill="#163e51" stroke="#132F46" stroke-width="2.6"/>
+<rect x="8" y="8" width="79" height="202" rx="16" fill="#f0f6fa" stroke="#71879b" stroke-width="1.8"/>
+<rect x="15" y="15" width="65" height="102" rx="13" fill="#132F46" stroke="none" stroke-width="1.5"/>
+<rect x="37" y="24" width="21" height="4" rx="2" fill="#4ed1bc" stroke="none" stroke-width="1.5"/>
+<circle cx="30" cy="43" r="2.55" fill="#daecf5" stroke="none" stroke-width="2"/>
+<circle cx="47.5" cy="43" r="2.55" fill="#daecf5" stroke="none" stroke-width="2"/>
+<circle cx="65" cy="43" r="2.55" fill="#daecf5" stroke="none" stroke-width="2"/>
+<circle cx="30" cy="61" r="2.55" fill="#daecf5" stroke="none" stroke-width="2"/>
+<circle cx="47.5" cy="61" r="2.55" fill="#daecf5" stroke="none" stroke-width="2"/>
+<circle cx="65" cy="61" r="2.55" fill="#daecf5" stroke="none" stroke-width="2"/>
+<circle cx="30" cy="79" r="2.55" fill="#daecf5" stroke="none" stroke-width="2"/>
+<circle cx="47.5" cy="79" r="2.55" fill="#daecf5" stroke="none" stroke-width="2"/>
+<circle cx="65" cy="79" r="2.55" fill="#daecf5" stroke="none" stroke-width="2"/>
+<circle cx="30" cy="97" r="2.55" fill="#daecf5" stroke="none" stroke-width="2"/>
+<circle cx="47.5" cy="97" r="2.55" fill="#daecf5" stroke="none" stroke-width="2"/>
+<circle cx="65" cy="97" r="2.55" fill="#4ed1bc" stroke="none" stroke-width="2"/>
+<circle cx="48" cy="150" r="25" fill="#c7dbe6" stroke="#132F46" stroke-width="2.3"/>
+<circle cx="48" cy="150" r="19" fill="#163e51" stroke="#132F46" stroke-width="2"/>
+<rect x="-130" y="138" width="190" height="29" rx="14" fill="#a3baca" stroke="#132F46" stroke-width="2.3"/>
+<rect x="-132" y="134" width="190" height="27" rx="13" fill="#faffff" stroke="#132F46" stroke-width="2.3"/>
+<circle cx="43" cy="147" r="9" fill="#007b73" stroke="#132F46" stroke-width="2"/>
+<circle cx="43" cy="147" r="5" fill="#4ed1bc" stroke="none" stroke-width="2"/>
+<path d="M-110 151L-71 151" fill="none" stroke="#b5c8d7" stroke-width="2" />
+<circle cx="48" cy="192" r="6" fill="#9dbac6" stroke="#132F46" stroke-width="1.8"/>
+</g>
+</g>
+<g id="request-and-receipt">
+<path d="M265 353L391 353" fill="none" stroke="#007b73" stroke-width="3.5" />
+<path d="M380 360.15L391 353L380 345.85" fill="none" stroke="#007b73" stroke-width="3.5" />
+<text x="328" y="334" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" font-size="22" fill="#007b73" >语音输入</text>
+<path d="M391 403L265 403" fill="none" stroke="#546c86" stroke-width="2.9" />
+<path d="M276 395.85L265 403L276 410.15" fill="none" stroke="#546c86" stroke-width="2.9" />
+<text x="328" y="439" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="500" font-size="21" fill="#546c86" >显示结果</text>
+<path d="M649 353L809 353" fill="none" stroke="#007b73" stroke-width="3.5" />
+<path d="M798 360.15L809 353L798 345.85" fill="none" stroke="#007b73" stroke-width="3.5" />
+<text x="729" y="334" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" font-size="22" fill="#007b73" >本机 TCP</text>
+<path d="M809 403L649 403" fill="none" stroke="#546c86" stroke-width="2.9" />
+<path d="M660 395.85L649 403L660 410.15" fill="none" stroke="#546c86" stroke-width="2.9" />
+<text x="729" y="439" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="500" font-size="21" fill="#546c86" >开锁回执</text>
+<text x="729" y="306" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="500" font-size="19" fill="#405b70" >127.0.0.1</text>
+<path d="M1076 353L1237 353" fill="none" stroke="#007b73" stroke-width="3.5" />
+<path d="M1226 360.15L1237 353L1226 345.85" fill="none" stroke="#007b73" stroke-width="3.5" />
+<text x="1156.5" y="334" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" font-size="22" fill="#007b73" >Binder</text>
+<path d="M1237 403L1076 403" fill="none" stroke="#546c86" stroke-width="2.9" />
+<path d="M1087 395.85L1076 403L1087 410.15" fill="none" stroke="#546c86" stroke-width="2.9" />
+<text x="1156.5" y="439" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="500" font-size="21" fill="#546c86" >执行结果</text>
+<text x="1156" y="306" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="500" font-size="19" fill="#405b70" >同签名校验</text>
+<text x="1583" y="306" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="500" font-size="19" fill="#405b70" >TTLock SDK</text>
+<path d="M1504 353L1663 353" fill="none" stroke="#007b73" stroke-width="3.5" />
+<path d="M1652 360.15L1663 353L1652 345.85" fill="none" stroke="#007b73" stroke-width="3.5" />
+<text x="1583.5" y="334" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" font-size="22" fill="#007b73" >蓝牙 BLE</text>
+<path d="M1663 403L1504 403" fill="none" stroke="#546c86" stroke-width="2.9" />
+<path d="M1515 395.85L1504 403L1515 410.15" fill="none" stroke="#546c86" stroke-width="2.9" />
+<text x="1583.5" y="439" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="500" font-size="21" fill="#546c86" >门锁响应</text>
+</g>
+<g id="component-captions">
+<text x="149" y="513" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="650" font-size="34" fill="#132F46" >雷鸟 iO</text>
+<text x="149" y="553" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="550" font-size="21" fill="#086c70" >眼镜端</text>
+<text x="149" y="600" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="450" font-size="23" fill="#405b70" >旋钮打开应用</text>
+<text x="149" y="635" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="450" font-size="23" fill="#405b70" >说「开锁」后看结果</text>
+<text x="518" y="513" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="650" font-size="34" fill="#132F46" >星河开门</text>
+<text x="518" y="553" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="550" font-size="21" fill="#086c70" >StarDoor  /  雷鸟 RApp</text>
+<text x="518" y="600" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="450" font-size="23" fill="#405b70" >自动收音最长 15 秒</text>
+<text x="518" y="635" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="450" font-size="23" fill="#405b70" >匹配完整口令后提交一次</text>
+<text x="946" y="513" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="650" font-size="34" fill="#132F46" >星河配对</text>
+<text x="946" y="553" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="550" font-size="21" fill="#086c70" >doorrelay  /  Android APK</text>
+<text x="946" y="600" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="450" font-size="23" fill="#405b70" >验证开锁请求，签发回执</text>
+<text x="946" y="635" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="450" font-size="23" fill="#405b70" >HMAC-SHA256 · 防重放</text>
+<text x="1372" y="513" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="650" font-size="34" fill="#132F46" >星河助手</text>
+<text x="1372" y="553" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="550" font-size="21" fill="#086c70" >door  /  Android APK</text>
+<text x="1372" y="600" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="450" font-size="23" fill="#405b70" >核验待命状态，读取本机钥匙</text>
+<text x="1372" y="635" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="450" font-size="23" fill="#405b70" >发送通知，记录请求与结果</text>
+<text x="1766" y="513" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="650" font-size="34" fill="#132F46" >电子门锁</text>
+<text x="1766" y="553" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="550" font-size="21" fill="#086c70" >通通锁设备</text>
+<text x="1766" y="600" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="450" font-size="23" fill="#405b70" >接收手机蓝牙指令</text>
+<text x="1766" y="635" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="450" font-size="23" fill="#405b70" >无需远程开锁网关</text>
+</g>
+<g id="background-work">
+<path d="M353 689L1134 689" fill="none" stroke="#c4d6e3" stroke-width="1.6" />
+<text x="358" y="745" text-anchor="start" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="620" font-size="28" fill="#132F46" >星河助手的后台服务</text>
+<g id="schedule" transform="translate(381 806)">
+<circle cx="0" cy="0" r="18" fill="none" stroke="#6648b6" stroke-width="2.8"/>
+<path d="M0 -10V1L7 5" fill="none" stroke="#6648b6" stroke-width="2.8" />
+<text x="47" y="8" text-anchor="start" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" font-size="24" fill="#132F46" >定时核验</text>
+<text x="192" y="8" text-anchor="start" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="450" font-size="23" fill="#405b70" >约每 4 小时联网核对同一把锁和钥匙。</text>
+</g>
+<g id="encrypted-key" transform="translate(381 888)">
+<path d="M-15 5V-10Q-6 -11 0 -17Q6 -11 15 -10V3Q14 14 0 20Q-14 14 -15 5Z" fill="none" stroke="#086c70" stroke-width="2.7" />
+<circle cx="0" cy="-2" r="4" fill="#086c70" stroke="none" stroke-width="2"/>
+<path d="M0 0L0 8" fill="none" stroke="#086c70" stroke-width="3" />
+<text x="47" y="8" text-anchor="start" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" font-size="24" fill="#132F46" >本机钥匙</text>
+<text x="192" y="8" text-anchor="start" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="450" font-size="23" fill="#405b70" >加密缓存 24 小时，续期不超过原授权期限。</text>
+</g>
+<g id="reboot" transform="translate(381 970)">
+<path d="M-14 -8A17 17 0 1 1 -16 6M-15 -18V-6H-4" fill="none" stroke="#086c70" stroke-width="2.85" />
+<path d="M-6 1L-1 6L8 -5" fill="none" stroke="#086c70" stroke-width="2.8" />
+<text x="47" y="8" text-anchor="start" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" font-size="24" fill="#132F46" >重启恢复</text>
+<text x="192" y="8" text-anchor="start" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="450" font-size="23" fill="#405b70" >首次解锁后校验并恢复待命，不重发开锁指令。</text>
+</g>
+</g>
+<g id="sync-binder">
+<path d="M1305 674L1305 753" fill="none" stroke="#6648b6" stroke-width="3" stroke-dasharray="9 9"/>
+<path d="M1297.85 742L1305 753L1312.15 742" fill="none" stroke="#6648b6" stroke-width="3" />
+<path d="M1439 753L1439 674" fill="none" stroke="#6648b6" stroke-width="3" stroke-dasharray="9 9"/>
+<path d="M1446.15 685L1439 674L1431.85 685" fill="none" stroke="#6648b6" stroke-width="3" />
+<text x="1372" y="721" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" font-size="21" fill="#6648b6" >Binder</text>
+<text x="1284" y="721" text-anchor="end" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="500" font-size="21" fill="#6648b6" >核验请求</text>
+<text x="1460" y="721" text-anchor="start" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="500" font-size="21" fill="#6648b6" >钥匙数据</text>
+</g>
+<g id="renewal" transform="translate(1372 833) scale(0.74)">
+<g id="renewal-underside" transform="matrix(1 0.205 -0.58 0.68 -45 -32)">
+<rect x="8" y="14" width="160" height="132" rx="22" fill="#ccdeeb" stroke="#71879b" stroke-width="2.3"/>
+<path d="M0 111L8 125L35 125L15 105Z M160 22L168 36L157 43Z" fill="#ccdeeb" stroke="none" stroke-width="0" />
+<path d="M0 111L8 125" fill="none" stroke="#71879b" stroke-width="2.3" />
+<path d="M160 22L168 36" fill="none" stroke="#71879b" stroke-width="2.3" />
+<rect x="0" y="0" width="160" height="132" rx="22" fill="#e3edf5" stroke="#71879b" stroke-width="2.3"/>
+</g>
+<g id="renewal-surface" transform="matrix(1 0.205 -0.58 0.68 -45 -72)">
+<rect x="8" y="14" width="160" height="132" rx="22" fill="#d9cdf7" stroke="#6648b6" stroke-width="2.3"/>
+<path d="M0 111L8 125L35 125L15 105Z M160 22L168 36L157 43Z" fill="#d9cdf7" stroke="none" stroke-width="0" />
+<path d="M0 111L8 125" fill="none" stroke="#6648b6" stroke-width="2.3" />
+<path d="M160 22L168 36" fill="none" stroke="#6648b6" stroke-width="2.3" />
+<rect x="0" y="0" width="160" height="132" rx="22" fill="#f0eaff" stroke="#6648b6" stroke-width="2.3"/>
+</g>
+<g id="renewal-symbol" transform="matrix(1 0.205 -0.58 0.68 -45 -72)">
+<path d="M52 17H118L137 36V102Q137 110 129 110H52Q44 110 44 102V25Q44 17 52 17Z" fill="#d7caf9" stroke="#6648b6" stroke-width="2.3" />
+<rect x="26" y="32" width="94" height="86" rx="9" fill="#ffffff" stroke="#6648b6" stroke-width="2.3"/>
+<path d="M48 76A26 26 0 0 1 93 56L99 65M99 65L100 46M99 65L81 63M99 77A26 26 0 0 1 54 94L47 85M47 85L46 104M47 85L65 87" fill="none" stroke="#6648b6" stroke-width="5.8" />
+<circle cx="73" cy="75" r="5" fill="#6648b6" stroke="none" stroke-width="2"/>
+</g>
+<path d="M25 71L29 72" fill="none" stroke="#6648b6" stroke-width="3.1" />
+<path d="M35 73L39 74" fill="none" stroke="#6648b6" stroke-width="3.1" />
+<path d="M45 75L49 76" fill="none" stroke="#6648b6" stroke-width="3.1" />
+</g>
+<g id="cn-open-platform" transform="translate(1765 816)">
+<path d="M-62 38C-117 38 -121 -29 -67 -34C-59 -95 33 -99 44 -37C103 -46 121 33 65 38Z" fill="#e9e2ff" stroke="#6648b6" stroke-width="2.8" />
+<path d="M-70 20Q-87 11 -76 -6M-48 -43Q-32 -71 1 -61" fill="none" stroke="#ffffff" stroke-width="5" />
+<rect x="-62" y="1" width="124" height="33" rx="7" fill="#c9bbf6" stroke="#6648b6" stroke-width="2.2"/>
+<rect x="-65" y="-3" width="124" height="31" rx="7" fill="#ffffff" stroke="#6648b6" stroke-width="2.2"/>
+<circle cx="-49" cy="12" r="3.5" fill="#6648b6" stroke="none" stroke-width="2"/>
+<circle cx="-36" cy="12" r="3.5" fill="#b39bff" stroke="none" stroke-width="2"/>
+<path d="M15 7L15 17" fill="none" stroke="#6648b6" stroke-width="2.4" />
+<path d="M22 7L22 17" fill="none" stroke="#6648b6" stroke-width="2.4" />
+<path d="M29 7L29 17" fill="none" stroke="#6648b6" stroke-width="2.4" />
+<path d="M36 7L36 17" fill="none" stroke="#6648b6" stroke-width="2.4" />
+<path d="M43 7L43 17" fill="none" stroke="#6648b6" stroke-width="2.4" />
+<rect x="-62" y="38" width="124" height="33" rx="7" fill="#c9bbf6" stroke="#6648b6" stroke-width="2.2"/>
+<rect x="-65" y="34" width="124" height="31" rx="7" fill="#ffffff" stroke="#6648b6" stroke-width="2.2"/>
+<circle cx="-49" cy="49" r="3.5" fill="#6648b6" stroke="none" stroke-width="2"/>
+<circle cx="-36" cy="49" r="3.5" fill="#b39bff" stroke="none" stroke-width="2"/>
+<path d="M15 44L15 54" fill="none" stroke="#6648b6" stroke-width="2.4" />
+<path d="M22 44L22 54" fill="none" stroke="#6648b6" stroke-width="2.4" />
+<path d="M29 44L29 54" fill="none" stroke="#6648b6" stroke-width="2.4" />
+<path d="M36 44L36 54" fill="none" stroke="#6648b6" stroke-width="2.4" />
+<path d="M43 44L43 54" fill="none" stroke="#6648b6" stroke-width="2.4" />
+</g>
+<g id="sync-route">
+<path d="M1484 810L1649 810" fill="none" stroke="#6648b6" stroke-width="3.5" stroke-dasharray="9 9"/>
+<path d="M1638 817.15L1649 810L1638 802.85" fill="none" stroke="#6648b6" stroke-width="3.5" />
+<text x="1566.5" y="791" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="600" font-size="22" fill="#6648b6" >HTTPS</text>
+<path d="M1649 860L1484 860" fill="none" stroke="#6648b6" stroke-width="2.9" stroke-dasharray="9 9"/>
+<path d="M1495 852.85L1484 860L1495 867.15" fill="none" stroke="#6648b6" stroke-width="2.9" />
+<text x="1566.5" y="896" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="500" font-size="21" fill="#6648b6" >授权数据</text>
+</g>
+<g id="sync-captions">
+<text x="1372" y="945" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="630" font-size="32" fill="#132F46" >星河续期</text>
+<text x="1372" y="981" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="550" font-size="21" fill="#6648b6" >doorcloud  /  Android APK</text>
+<text x="1372" y="1017" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="450" font-size="23" fill="#405b70" >加密保存应用凭据和令牌</text>
+<text x="1766" y="945" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="630" font-size="31" fill="#132F46" >通通锁中国站</text>
+<text x="1766" y="981" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="550" font-size="21" fill="#6648b6" >Open API</text>
+<text x="1766" y="1017" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="450" font-size="22" fill="#405b70" >刷新令牌，查询钥匙列表</text>
+</g>
+<g id="notes">
+<text x="51" y="1103" text-anchor="start" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="450" font-size="22" fill="#405b70" >雷鸟负责语音识别。星河助手没有联网权限，星河续期没有蓝牙权限。演练模式跳过门锁操作。</text>
+<text x="1865" y="1103" text-anchor="end" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-weight="500" font-size="21" fill="#405b70" >星河助手  0.8.2     /     星河开门  0.7.0</text>
+</g>
+</svg>

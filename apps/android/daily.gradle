@@ -1,0 +1,37 @@
+// The two daily APKs communicate through a signature permission. Never fall
+// back to the publicly-known Android debug signing identity for a release.
+def privateDir = rootProject.file('.tools/daily-signing')
+def keyFile = new File(privateDir, 'release.p12')
+def passFile = new File(privateDir, 'release.pass')
+def localSigning = keyFile.isFile() && passFile.isFile()
+android {
+    compileSdk 36
+    defaultConfig {
+        minSdk 31
+        targetSdk 36
+        versionCode 7
+        versionName '0.6.1'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    if (localSigning) {
+        signingConfigs {
+            privateRelease {
+                storeFile keyFile
+                storeType 'PKCS12'
+                storePassword passFile.text.trim()
+                keyAlias 'daily'
+                keyPassword passFile.text.trim()
+            }
+        }
+    }
+    buildTypes {
+        release {
+            debuggable false
+            if (localSigning) signingConfig signingConfigs.privateRelease
+        }
+    }
+}
+dependencies { testImplementation 'junit:junit:4.13.2' }

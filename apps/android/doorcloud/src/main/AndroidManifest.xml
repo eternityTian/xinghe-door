@@ -1,0 +1,18 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <permission android:name="com.ettiancoder.xinghecloud.permission.RENEW"
+        android:protectionLevel="signature" />
+    <queries><package android:name="com.ettiancoder.xinghe" /></queries>
+    <application android:label="星河续期" android:allowBackup="false"
+        android:icon="@drawable/cloud" android:theme="@android:style/Theme.Material.NoActionBar"
+        android:dataExtractionRules="@xml/no_transfer" android:usesCleartextTraffic="false">
+        <activity android:name=".CloudActivity" android:exported="true" android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <service android:name=".CloudService" android:exported="true"
+            android:permission="com.ettiancoder.xinghecloud.permission.RENEW" />
+    </application>
+</manifest>

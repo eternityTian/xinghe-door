@@ -1,0 +1,10 @@
+<resources>
+    <string name="title">星河助手</string>
+    <string name="import_help">在 Mac 导入窗口输入以上 12 位口令。保持手机亮屏，离开将取消。</string>
+    <string name="active">蓝牙开锁已启用</string>
+    <string name="test">演练中 · 不会开锁</string>
+    <string name="info">目标锁尾号 %1$s · 本机钥匙至 %2$s</string>
+    <string name="idle">在这里配对眼镜，到雷鸟手机页「星河开门」设置触发方式。首次或切换模式后建议先演练。</string>
+    <string name="demo">从眼镜主页打开「星河开门」。自动模式会直接演练，语音模式请说指定口令。演练不会连接门锁。</string>
+    <string name="live">已允许语音口令和打开即开锁。当前方式由「星河开门」手机页决定。自动模式可能因误启动开门。</string>
+</resources>

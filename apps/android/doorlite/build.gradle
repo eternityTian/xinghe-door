@@ -1,0 +1,50 @@
+plugins { id 'com.android.application' }
+apply from: rootProject.file('daily.gradle')
+
+// Share only the local pairing and standby primitives. Never compile the old
+// USB import, account, persistent eKey vault or network renewal components.
+def stage = tasks.register('stageLite', Sync) {
+    from('../door/src/main/java') {
+        include '**/DoorJournal.java', '**/DoorNotifications.java', '**/DoorPermit.java', '**/DoorRecovery.java'
+    }
+    from('../doorrelay/src/main/java') {
+        include '**/MainActivity.java', '**/PairClipboard.java', '**/PairService.java', '**/PairKey.java'
+    }
+    from('../doorall/src/main/java') { include '**/RelayEdition.java' }
+    from('../daily/src/main/java') { include '**/LeasePolicy.java' }
+    into layout.buildDirectory.dir('generated/liteMain')
+}
+def stageTests = tasks.register('stageLiteTests', Sync) {
+    from('../door/src/test/java') { include '**/DoorPermitTest.java', '**/DoorRecoveryTest.java' }
+    from('../doorrelay/src/test/java') { include '**/PairClipboardTest.java' }
+    into layout.buildDirectory.dir('generated/liteTest')
+}
+def stageRes = tasks.register('stageLiteResources', Sync) {
+    from('../door/src/main/res') { exclude 'values/strings.xml' }
+    from('../doorrelay/src/main/res') { include 'drawable/orbit.xml' }
+    into layout.buildDirectory.dir('generated/liteRes')
+}
+tasks.named('preBuild').configure { dependsOn stage, stageRes, stageTests }
+android {
+    namespace 'com.ettiancoder.xinghe'
+    // Reduce the download without rewriting the vendor SDK or its JNI entry points.
+    packaging { dex { useLegacyPackaging = true } }
+    defaultConfig {
+        applicationId 'com.ettiancoder.xinghe'
+        versionCode 14
+        versionName '1.0.0'
+        ndk { abiFilters 'arm64-v8a', 'x86_64' }
+    }
+    sourceSets {
+        main {
+            java.srcDir layout.buildDirectory.dir('generated/liteMain')
+            res.srcDir layout.buildDirectory.dir('generated/liteRes')
+        }
+        test { java.srcDir layout.buildDirectory.dir('generated/liteTest') }
+    }
+}
+dependencies {
+    implementation('com.ttlock:ttlock:3.5.7') {
+        exclude group: 'junit', module: 'junit'
+    }
+}

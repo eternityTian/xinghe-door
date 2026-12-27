@@ -1,0 +1,47 @@
+plugins { id 'com.android.application' }
+apply from: rootProject.file('daily.gradle')
+
+// Build the controller, relay and cloud services from the *same* sources as
+// their split releases. Explicitly select the two package-local edition files.
+// No rewriting and no dependency on the other APKs or their build outputs.
+def stage = tasks.register('stageDoorComponents', Sync) {
+    from('../door/src/main/java') { exclude '**/DoorEdition.java' }
+    from('../doorrelay/src/main/java') { exclude '**/RelayEdition.java' }
+    from('../doorcloud/src/main/java') { exclude '**/CloudActivity.java' }
+    from('../daily/src/main/java') {
+        include '**/KeyVault.java', '**/LeasePolicy.java', '**/RenewalPolicy.java',
+                '**/UsbImport.java', '**/ImportProof.java'
+    }
+    into layout.buildDirectory.dir('generated/doorComponents')
+}
+def stageRes = tasks.register('stageDoorResources', Sync) {
+    from('../door/src/main/res') { exclude 'values/strings.xml' }
+    from('../doorrelay/src/main/res') { include 'drawable/orbit.xml' }
+    into layout.buildDirectory.dir('generated/doorResources')
+}
+tasks.named('preBuild').configure { dependsOn stage, stageRes }
+
+android {
+    namespace 'com.ettiancoder.xinghe'
+    defaultConfig {
+        applicationId 'com.ettiancoder.xinghe'
+        versionCode 13
+        versionName '0.9.1'
+        ndk { abiFilters 'arm64-v8a', 'x86_64' }
+    }
+    sourceSets {
+        main {
+            java.srcDir layout.buildDirectory.dir('generated/doorComponents')
+            res.srcDir layout.buildDirectory.dir('generated/doorResources')
+        }
+        test {
+            java.srcDirs += ['../door/src/test/java', '../doorrelay/src/test/java',
+                             '../doorcloud/src/test/java']
+        }
+    }
+}
+dependencies {
+    implementation('com.ttlock:ttlock:3.5.7') {
+        exclude group: 'junit', module: 'junit'
+    }
+}

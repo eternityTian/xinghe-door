@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+apply from: rootProject.file('daily.gradle')
+// AGP can ignore Java source directory inclusion filters. Stage an explicit
+// allowlist so the previous app's entry points cannot end up in the APK.
+def sharedJava = tasks.register('stageDoorVault', Sync) {
+    from('../daily/src/main/java') {
+        include '**/KeyVault.java', '**/LeasePolicy.java', '**/RenewalPolicy.java', '**/UsbImport.java', '**/ImportProof.java'
+    }
+    into layout.buildDirectory.dir('generated/doorVault')
+}
+tasks.named('preBuild').configure { dependsOn sharedJava }
+android {
+    namespace 'com.ettiancoder.xinghe'
+    defaultConfig {
+        applicationId 'com.ettiancoder.xinghe'
+        versionCode 11
+        versionName '0.8.2'
+        ndk { abiFilters 'arm64-v8a', 'x86_64' }
+    }
+    // Only reuse the authenticated USB transport and vault. No battery handlers,
+    // boot receiver, restored standby state or automatic grant from older builds.
+    sourceSets.main.java.srcDir layout.buildDirectory.dir('generated/doorVault')
+}
+dependencies {
+    implementation('com.ttlock:ttlock:3.5.7') {
+        exclude group: 'junit', module: 'junit'
+    }
+}

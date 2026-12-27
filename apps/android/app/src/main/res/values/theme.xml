@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">星河助手 · 锁屏测试</string>
+    <style name="Theme.LockTest" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#070E1D</item>
+        <item name="android:colorAccent">#71EBD8</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

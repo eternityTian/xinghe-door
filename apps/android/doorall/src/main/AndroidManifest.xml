@@ -1,0 +1,57 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.BLUETOOTH" tools:node="remove" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" tools:node="remove" />
+
+    <!-- The processes share one UID and permission set. Separate processes keep independent
+         event loops and preserve the existing Messenger parcel and binder-death semantics. -->
+    <application android:name=".DoorApplication" android:label="星河助手" android:icon="@mipmap/ic_launcher"
+        android:theme="@style/Theme.Xinghe" android:allowBackup="false"
+        android:dataExtractionRules="@xml/no_transfer"
+        android:usesCleartextTraffic="false" android:supportsRtl="true">
+        <activity android:name=".DoorActivity" android:exported="true" android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <service android:name=".DoorService" android:exported="false"
+            android:foregroundServiceType="connectedDevice|dataSync" />
+        <receiver android:name=".DoorBoot" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+            </intent-filter>
+        </receiver>
+        <service android:name=".DoorSyncJob" android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <activity android:name="com.ettiancoder.xingherelay.MainActivity"
+            android:process=":relay" android:exported="false" android:launchMode="singleTop"/>
+        <service android:name="com.ettiancoder.xingherelay.PairService"
+            android:process=":relay" android:exported="false" android:stopWithTask="true"
+            android:foregroundServiceType="shortService" />
+        <service android:name="com.ettiancoder.xingherelay.DoorRelayService"
+            android:process=":relay" android:exported="false" />
+        <service android:name="com.ettiancoder.xinghecloud.CloudService"
+            android:process=":renew" android:exported="false" />
+        <provider android:name="com.ttlock.bl.sdk.provider.InitProvider" tools:node="remove" />
+        <provider android:name="com.ttlock.bl.sdk.util.DeviceFilePorvider" tools:node="remove" />
+        <service android:name="com.ttlock.bl.sdk.service.DfuService" tools:node="remove" />
+    </application>
+</manifest>

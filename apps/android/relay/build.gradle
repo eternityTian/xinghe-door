@@ -1,0 +1,6 @@
+plugins { id 'com.android.application' }
+apply from: rootProject.file('daily.gradle')
+android {
+    namespace 'com.ettiancoder.xingherelay'
+    defaultConfig { applicationId 'com.ettiancoder.xingherelay' }
+}

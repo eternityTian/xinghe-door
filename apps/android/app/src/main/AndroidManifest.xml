@@ -1,0 +1,42 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="com.ettiancoder.linktest.permission.BATTERY_BRIDGE"/>
+    <queries>
+        <package android:name="com.ettiancoder.linktest"/>
+    </queries>
+
+    <!-- Cloud access stays on the Mac. Disable unnecessary transitive permissions. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove"/>
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" tools:node="remove"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove"/>
+    <uses-permission android:name="android.permission.BLUETOOTH" tools:node="remove"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" tools:node="remove"/>
+
+    <application android:name=".LockTestApp"
+        android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
+        android:theme="@style/Theme.LockTest" android:allowBackup="false"
+        android:usesCleartextTraffic="false" android:supportsRtl="true">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <service android:name=".ProbeService" android:exported="false"
+            android:stopWithTask="true" android:foregroundServiceType="connectedDevice|dataSync"/>
+        <!-- No SDK initialization on launch, no firmware update components. -->
+        <provider android:name="com.ttlock.bl.sdk.provider.InitProvider" tools:node="remove"/>
+        <provider android:name="com.ttlock.bl.sdk.util.DeviceFilePorvider" tools:node="remove"/>
+        <service android:name="com.ttlock.bl.sdk.service.DfuService" tools:node="remove"/>
+    </application>
+</manifest>
