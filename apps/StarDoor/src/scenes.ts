@@ -10,6 +10,17 @@ const muted = 0x48617b
 const draftLifetime = 120_000
 
 export class GlassesScene extends UIScene {
+  protected override designToken(): DesignTokenOverrides {
+    return {
+      colors:{disabledContentColor:Color.argb(0x3344ff66),focusColor:green,onFocusContainerColor:green},
+      typography:{button:{fontSize:22}},
+      components:{button:{secondary:{
+        contentColor:green,containerColor:0x000000,
+        focusedContainerColor:Color.argb(0x6644ff66),disabledContainerColor:0x000000,
+      }}},
+    }
+  }
+
   private readonly summary = state('')
   private readonly title = state('')
   private readonly detail = state('')
@@ -39,18 +50,18 @@ export class GlassesScene extends UIScene {
   protected override buildContent(): UI {
     return Column({align:'center', justify:'center'}, [
       Text({str:this.summary, gravity:'center', maxLines:1})
-        .style({width:full,height:30,fontSize:20,textColor:green}),
+        .style({width:full,height:30,fontSize:22,textColor:green}),
       Space(8),
       Text({str:this.title, gravity:'center', maxLines:1})
-        .style({width:full,height:48,fontSize:32,textColor:green}),
+        .style({width:full,height:36,fontSize:26,textColor:green}),
       Text({str:this.detail, gravity:'center', maxLines:2})
-        .style({width:full,height:54,fontSize:20,textColor:green}),
+        .style({width:full,height:60,fontSize:22,textColor:green}),
       Space(14),
       Button({label:this.action,disabled:this.disabled}).design({kind:'secondary'})
-        .style({width:190,height:46,fontSize:20,textColor:green,focusable:true,borderRadius:10,
+        .style({width:190,height:46,fontSize:22,textColor:green,focusable:true,borderRadius:10,
           background:{normal:0x000000,focused:Color.argb(0x6644ff66),disabled:0x000000}})
         .onClick(() => session.voice()),
-    ]).style({width:full,height:full,padding:{left:10,right:10,top:6,bottom:6},background:0x000000})
+    ]).style({width:full,height:full,padding:{left:16,right:16,top:8,bottom:8},background:0x000000})
   }
 }
 

@@ -109,6 +109,7 @@ async function launch(env, phone) {
     session:modules['./session'].session,
     back:()=>scenes.phone.back(),
     phonePage:()=>scenes.phone.children[0],
+    glassesPage:()=>scenes.glasses,
     screen:()=>elements(scenes.phone).map(n=>value(n.props.str)??value(n.props.label)).filter(Boolean),
     async click(label){
       const el=elements(scenes.phone).find(n=>n.click && (value(n.props.label)===label ||
@@ -149,6 +150,19 @@ function expectNoSideEffects(e) {
   assert.equal(e.disk.size,0)
   assert.equal(e.db.size,0)
 }
+
+test('iO HUD uses the 508x204 safe area and two green type sizes',async()=>{
+  const ui=await launch(shared(),true)
+  const {styles,children}=ui.glassesPage()
+  const {left,right,top,bottom}=styles.padding
+  assert.deepEqual([left,right,top,bottom],[16,16,8,8])
+  const rows=children.filter(row=>row.styles)
+  assert.deepEqual(Array.from(rows,row=>row.styles.fontSize),[22,26,22,22])
+  assert.ok(rows.every(row=>row.styles.textColor===0x44ff66))
+  const height=children.reduce((sum,row)=>sum+(row.styles?.height??row.props),0)
+  assert.ok(height<=220-top-bottom)
+  assert.ok(rows.at(-1).styles.width<=540-left-right)
+})
 
 test('phrase editor starts at the top, discards drafts on cancel/back and requires explicit save',async()=>{
   const e=shared()
