@@ -11,7 +11,7 @@
     "lint": "rapp lint",
     "check": "rapp check",
     "build": "rapp build",
-    "build:release": "rapp build --mode release",
+    "build:release": "node tools/package-device.mjs --release",
     "package:device": "node tools/package-device.mjs",
     "dev": "rapp dev"
   },

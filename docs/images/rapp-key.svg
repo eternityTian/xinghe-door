@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="700" viewBox="0 0 390 700" role="img" aria-labelledby="title desc">
+  <title id="title">星河开门 · 选择蓝牙门锁</title>
+  <desc id="desc">在雷鸟手机页输入通通锁信息，点查找电子钥匙。图中使用模拟数据，查找后输入框自动清空，确认别名后才能保存。</desc>
+  <rect width="390" height="700" rx="20" fill="#f1f5f8"/>
+  <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" transform="translate(0 13)">
+    <text x="20" y="19" font-size="18" font-weight="600" fill="#182a42">选择蓝牙门锁</text>
+    <text x="20" y="47" font-size="14" fill="#48617b">仅支持限期授权管理员钥匙。请按通通锁 App 中</text>
+    <text x="20" y="66" font-size="14" fill="#48617b">的名称填写完整锁别名。</text>
+    <text x="20" y="90" font-size="14" fill="#48617b">应用编号和密钥来自你在通通锁开放平台中国站</text>
+    <text x="20" y="109" font-size="14" fill="#48617b">创建的应用。大陆手机号填 11 位。请勿输入门锁密码。</text>
+    <text x="20" y="133" font-size="14" fill="#48617b">请先断开调试和抓包。可切屏复制，每次请在</text>
+    <text x="20" y="152" font-size="14" fill="#48617b">2 分钟内返回。</text>
+    <rect x="20" y="167" width="350" height="44" rx="12" fill="#ffffff"/>
+    <text x="32" y="195" font-size="16" fill="#48617b">通通锁中的完整锁别名</text>
+    <rect x="20" y="218" width="350" height="44" rx="12" fill="#ffffff"/>
+    <text x="32" y="246" font-size="16" fill="#48617b">通通锁中国站应用 clientId</text>
+    <rect x="20" y="269" width="350" height="44" rx="12" fill="#ffffff"/>
+    <text x="32" y="297" font-size="16" fill="#48617b">同一应用 clientSecret</text>
+    <rect x="20" y="320" width="350" height="44" rx="12" fill="#ffffff"/>
+    <text x="32" y="348" font-size="16" fill="#48617b">持钥账号的手机号或邮箱</text>
+    <rect x="20" y="371" width="350" height="44" rx="12" fill="#ffffff"/>
+    <text x="32" y="399" font-size="16" fill="#48617b">通通锁 App 登录密码</text>
+    <rect x="20" y="425" width="350" height="48" rx="14" fill="#175c9b"/>
+    <text x="195" y="455" font-size="16" font-weight="500" text-anchor="middle" fill="#ffffff">查找电子钥匙 · 不开锁</text>
+    <text x="20" y="499" font-size="16" fill="#182a42">已找到「示例门锁」。请在 90 秒内核对并保存。</text>
+    <text x="20" y="529" font-size="14" fill="#48617b">保存会替换本机原蓝牙钥匙并恢复语音模式。</text>
+    <text x="20" y="548" font-size="14" fill="#48617b">密码、应用密钥和刷新令牌不保存。</text>
+    <text x="20" y="574" font-size="14" fill="#48617b">雷鸟 App 在本机加密保存电子钥匙和访问令牌。</text>
+    <text x="20" y="593" font-size="14" fill="#48617b">加密密钥与密文都在该应用内，完整数据泄露</text>
+    <text x="20" y="612" font-size="14" fill="#48617b">可能影响账号下的其他锁。</text>
+    <rect x="20" y="627" width="350" height="48" rx="14" fill="#175c9b"/>
+    <text x="195" y="657" font-size="16" font-weight="500" text-anchor="middle" fill="#ffffff">保存「示例门锁」并使用蓝牙</text>
+  </g>
+</svg>

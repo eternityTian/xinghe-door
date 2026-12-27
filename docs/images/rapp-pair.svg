@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="700" viewBox="0 0 390 700" role="img" aria-labelledby="title desc">
+  <title id="title">星河开门 · 配对星河助手</title>
+  <desc id="desc">已选择示例门锁。在星河助手中生成 12 位配对码，90 秒内回到本页粘贴并确认配对。</desc>
+  <rect width="390" height="700" rx="20" fill="#f1f5f8"/>
+  <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" transform="translate(0 24)">
+    <text x="20" y="19" font-size="18" font-weight="600" fill="#182a42">蓝牙电子钥匙</text>
+    <text x="20" y="49" font-size="14" fill="#48617b">「示例门锁」 · 尾号 89AB</text>
+    <text x="20" y="70" font-size="14" fill="#48617b">离线可用至 10 月 9 日 17:53</text>
+    <rect x="20" y="88" width="350" height="54" rx="12" fill="#ffffff"/>
+    <text x="34" y="121" font-size="16" fill="#182a42">登录通通锁并选锁</text>
+    <text x="356" y="120" font-size="14" text-anchor="end" fill="#17588d">钥匙设置  ›</text>
+    <rect x="20" y="152" width="350" height="46" rx="14" fill="#dfeaf5"/>
+    <text x="195" y="181" font-size="16" font-weight="500" text-anchor="middle" fill="#182a42">立即同步蓝牙钥匙</text>
+    <rect x="20" y="208" width="350" height="46" rx="14" fill="#dfeaf5"/>
+    <text x="195" y="237" font-size="16" font-weight="500" text-anchor="middle" fill="#182a42">切换到蓝牙语音</text>
+    <text x="20" y="293" font-size="18" font-weight="600" fill="#182a42">配对星河助手</text>
+    <text x="20" y="323" font-size="14" fill="#48617b">请在同一台 Android 手机上安装「星河助手」。</text>
+    <text x="20" y="344" font-size="14" fill="#48617b">在 GitHub 搜索 eternityTian/xinghe-door，</text>
+    <text x="20" y="365" font-size="14" fill="#48617b">进入 Releases 下载 APK。</text>
+    <text x="20" y="394" font-size="14" fill="#48617b">在星河助手点「眼镜配对」，生成并复制配对码。</text>
+    <text x="20" y="415" font-size="14" fill="#48617b">90 秒内回到这里粘贴并确认。请勿分享配对码。</text>
+    <rect x="20" y="431" width="350" height="48" rx="12" fill="#ffffff"/>
+    <text x="32" y="461" font-size="17" fill="#48617b">12 位开门配对码</text>
+    <rect x="20" y="489" width="350" height="48" rx="14" fill="#175c9b"/>
+    <text x="195" y="519" font-size="16" font-weight="500" text-anchor="middle" fill="#ffffff">确认配对</text>
+    <rect x="20" y="551" width="350" height="46" rx="14" fill="#dfeaf5"/>
+    <text x="195" y="580" font-size="16" font-weight="500" text-anchor="middle" fill="#182a42">解除本机配对</text>
+    <rect x="20" y="607" width="350" height="46" rx="14" fill="#dfeaf5"/>
+    <text x="195" y="636" font-size="16" font-weight="500" text-anchor="middle" fill="#182a42">清除本机蓝牙钥匙</text>
+  </g>
+</svg>

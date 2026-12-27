@@ -17,7 +17,7 @@ app = root.find("application")
 check(root.get("package") == package and app.get(name) == package + ".DoorApplication",
       "application or migration entry")
 check((root.get(android + "versionCode"), root.get(android + "versionName")) ==
-      (("14", "1.0.0") if lite else ("13", "0.9.1")),
+      (("15", "1.0.2") if lite else ("13", "0.9.1")),
       "unexpected release version")
 check(app.get(android + "allowBackup") == "false" and app.get(android + "usesCleartextTraffic") == "false"
       and app.get(android + "debuggable", "false") == "false", "backup, cleartext or debugging enabled")

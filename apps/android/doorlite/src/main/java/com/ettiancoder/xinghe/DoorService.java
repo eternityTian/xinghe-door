@@ -26,7 +26,7 @@ public final class DoorService extends Service implements ServiceConnection {
     private final Messenger local = new Messenger(main);
     private final String instance = UUID.randomUUID().toString();
     private final Runnable connectionTimeout = () -> end("配对服务连接超时");
-    private final Runnable responseTimeout = () -> end("回执传送中断，请查看操作记录");
+    private final Runnable responseTimeout = () -> end("眼镜未确认收到结果，请查看操作记录并现场核实");
     private final Runnable expire = () -> end("待命已到期");
     private Messenger peer;
     private DoorPermit permit;
@@ -123,7 +123,7 @@ public final class DoorService extends Service implements ServiceConnection {
             if (restore) bootLimit = SystemClock.elapsedRealtime() + 5 * 60_000;
             connectWhenReady();
         } catch (RuntimeException failure) {
-            end("请检查配对版本、蓝牙和通知权限");
+            end("待命启动失败，请检查蓝牙、附近设备和通知权限");
         }
         return mode == VOICE && !stopped ? START_STICKY : START_NOT_STICKY;
     }
@@ -160,7 +160,7 @@ public final class DoorService extends Service implements ServiceConnection {
             if (!bound) end("无法连接内置配对服务，请重试");
             else main.postDelayed(connectionTimeout, 8000);
         } catch (PackageManager.NameNotFoundException | RuntimeException failure) {
-            end("请检查配对版本、蓝牙和通知权限");
+            end("连接失败，请检查助手的后台权限和眼镜配对状态");
         }
     }
 
@@ -221,7 +221,7 @@ public final class DoorService extends Service implements ServiceConnection {
                 if (ready || request != 0) return true;
                 String id = m.getData().getString("pairId","");
                 if (!id.matches("[a-f0-9]{32}") || (pairId != null && !pairId.equals(id))) {
-                    end("眼镜配对已变更，请重新开启"); return true;
+                    end("眼镜配对已变更，请重新演练"); return true;
                 }
                 if (mode == VOICE && !DoorJournal.prefs(this).edit()
                         .putString("optIn",keyTag).putString("pairId",id)
@@ -233,7 +233,7 @@ public final class DoorService extends Service implements ServiceConnection {
                 ready = true;
                 main.removeCallbacks(connectionTimeout);
                 phase(mode == TEST ? "演练待命 · 不会开锁"
-                        : "蓝牙开锁待命中 · 语音或打开即开锁");
+                        : "蓝牙开锁待命中 · 锁屏时也可开锁");
                 if (bootRestore) {
                     bootRestore = false;
                     DoorJournal.note(this,"开机首次解锁后已恢复待命");
@@ -341,7 +341,7 @@ public final class DoorService extends Service implements ServiceConnection {
             return;
         }
         if (!received || code == UNKNOWN || code == REFUSED) {
-            end("待命已暂停，请核对门锁与操作记录");
+            end("待命已停止，请先现场核实门锁并查看操作记录");
             return;
         }
         if (mode == TEST && code == REHEARSED) {

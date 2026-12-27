@@ -39,7 +39,7 @@ public final class MainActivity extends Activity {
         setContentView(page);
         label("星河  /  设备连接", 14, MINT, 0);
         label(RelayEdition.UNIFIED ? "眼镜配对" : "星河配对", 32, LIGHT, 8).setTypeface(Typeface.DEFAULT_BOLD);
-        label(RelayEdition.UNIFIED ? "已配对可直接返回。首次使用请生成配对码，在雷鸟「星河开门」里确认。"
+        label(RelayEdition.UNIFIED ? "将助手与本机雷鸟 App 里的「星河开门」配对。已配对可直接返回。"
                 : "开门请求需重新配对。配对后的眼镜可发起开门请求，仅在「星河助手」单独授权的范围内执行。", 16, GREY, 8);
         tag = label("", 16, MINT, 30);
         pin = label("", 30, LIGHT, 12);
@@ -72,9 +72,9 @@ public final class MainActivity extends Activity {
         column.addView(action, lp);
         label("初次设置", 19, LIGHT, 34).setTypeface(Typeface.DEFAULT_BOLD);
         label("1   生成后点「复制配对码」，也可以长按数字复制。", 16, GREY, 14);
-        label("2   保持亮屏，在雷鸟「星河开门 → 蓝牙 · 星河助手」粘贴并确认配对。", 16, GREY, 12);
-        label("3   返回「星河助手」，先演练再启用真实待命。", 16, GREY, 12);
-        label(RelayEdition.UNIFIED ? "切勿分享配对码。配对仅验证本机通信，不会向眼镜发送电子钥匙。"
+        label("2   保持亮屏，在雷鸟「星河开门 → 蓝牙 · 星河助手」粘贴，点「确认配对」。", 16, GREY, 12);
+        label("3   返回「星河助手」，先演练，核对门锁后再启用真实开锁。", 16, GREY, 12);
+        label(RelayEdition.UNIFIED ? "切勿分享配对码。配对不会开锁，也不会向眼镜发送电子钥匙。"
                 : "仅在信任的本机操作，切勿分享配对码。本应用不接收门锁钥匙。", 14, GREY, 30);
         if (RelayEdition.UNIFIED) {
             Button back = new Button(this);
@@ -106,7 +106,7 @@ public final class MainActivity extends Activity {
         if (s != null) { s.cancel(); refresh(); return; }
         if (paired) {
             new AlertDialog.Builder(this).setTitle("解除眼镜配对？")
-                    .setMessage(RelayEdition.UNIFIED ? "助手将停止接收眼镜请求。解除配对不会删除电子钥匙。如需清除，请在保存钥匙的应用中单独操作。"
+                    .setMessage(RelayEdition.UNIFIED ? "助手将停止接收蓝牙开锁请求。请同时在「星河开门」中解除本机配对。已保存的电子钥匙和网络授权不会被删除。"
                             : "将立即停止接收眼镜请求。「星河助手」中已导入的授权需在该应用单独清除。")
                     .setNegativeButton("取消", null).setPositiveButton("解除配对", (d, w) -> {
                         DoorRelayService.disconnect();
@@ -118,7 +118,7 @@ public final class MainActivity extends Activity {
                         refresh();
                     }).show();
         } else {
-            new AlertDialog.Builder(this).setTitle("允许配对开门请求？")
+            new AlertDialog.Builder(this).setTitle("生成开门配对码？")
                     .setMessage("生成仅限本机的 12 位数字码。完成配对后，眼镜可发送开门请求。「星河助手」仍需另行授权，"
                             + (RelayEdition.UNIFIED ? "授权后支持语音口令或打开即开锁。" : "语音模式下已获授权的请求可直接执行。")
                             + "\n\n90 秒内最多尝试 3 次，锁屏即取消。请勿把配对码交给他人。")
@@ -197,7 +197,7 @@ public final class MainActivity extends Activity {
         hint.setText(unavailable ? "安全存储暂不可用，请解锁手机后重试。" : msg);
         tag.setText(unavailable ? "无法读取状态" : active ? "本机配对  ·  剩余 " +
                 Math.max(0,(window.end - SystemClock.elapsedRealtime() + 999)/1000) + " 秒"
-                : paired ? "已配对  ·  开门请求" : "尚未配对");
+                : paired ? "已配对" : "尚未配对");
         action.setEnabled(true);
         action.setText(unavailable ? "刷新" : active ? "取消配对" : paired ? "解除配对" : "生成开门配对码");
         action.setTextColor(paired || active ? LIGHT : INK);

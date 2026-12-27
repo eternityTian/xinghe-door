@@ -13,7 +13,7 @@ import ts from 'typescript'
 const shared = () => ({db:new Map(), disk:new Map(), now:1760000000000, calls:[], writes:[]})
 const form = {'锁别名':'合成测试锁','手机号':'dummy@example.test','登录密码':'PRIVATE_fake_pwd',
   clientId:'PRIVATE_id',clientSecret:'PRIVATE_secret'}
-const network = '网络   ·   通通锁直连'
+const network = '网络   ·   远程开锁'
 
 async function launch(env, phone) {
   const timers = new Set()
@@ -294,13 +294,29 @@ test('submitting clears fields synchronously; hiding the phone aborts the probe 
   assert.deepEqual(e.writes,[])
 })
 
+test('setup explains the Android assistant, gateway and rehearsal limits before login',async()=>{
+  const e=shared()
+  const ui=await launch(e,true)
+  assert.match(ui.screen().join(' '),/首次使用请先选锁，再配对助手/)
+  assert.match(ui.screen().join(' '),/在线网关.*未完成全流程实测/)
+  await ui.click('蓝牙   ·   星河助手')
+  assert.match(ui.screen().join(' '),/Android.*星河助手.*eternityTian\/xinghe-door.*Releases/)
+  await ui.click('登录通通锁并选锁')
+  assert.match(ui.screen().join(' '),/限期授权管理员.*通通锁开放平台中国站/)
+  await ui.click('返回蓝牙设置')
+  await ui.click('返回设置')
+  await ui.click(network)
+  assert.match(ui.screen().join(' '),/在线网关.*远程权限.*演练或停止待命都无法阻止远程开锁/)
+  expectNoSideEffects(e)
+})
+
 test('existing Bluetooth pairing shows the network setup path and keeps the voice prompt off the phone',async()=>{
   const e=shared()
   e.db.set('door.paired.v1','a'.repeat(64))
   const ui=await launch(e,true)
   assert.ok(ui.screen().some(text=>text.includes('联网检测')))
   assert.doesNotMatch(ui.screen().join(' '),/按旋钮开始收音|请先隐藏手机/)
-  await ui.click('网络   ·   通通锁直连')
+  await ui.click(network)
   const screen=ui.screen()
   assert.ok(screen.indexOf('只读检测 · 不开锁')>0)
   assert.ok(screen.indexOf('只读检测 · 不开锁')<screen.indexOf('管理网络开锁'))
@@ -311,7 +327,7 @@ test('existing Bluetooth pairing shows the network setup path and keeps the voic
 test('phone workflow probes, opts in, then a fresh glasses launch submits via cloud exactly once with no APK', async()=>{
   const e=shared()
   const setup=await launch(e,true)
-  await setup.click('网络   ·   通通锁直连')
+  await setup.click(network)
   fill(setup)
   await setup.click('只读检测 · 不开锁')
   assert.equal(setup.session.canSave,true,setup.session.detail)
@@ -338,7 +354,7 @@ test('phone workflow probes, opts in, then a fresh glasses launch submits via cl
   assert.equal(quick.session.spent,true)
   assert.deepEqual(e.calls.slice(3),['/v3/key/list','/v3/lock/unlock'])
   const manage=await launch(e,true)
-  await manage.click('网络   ·   通通锁直连')
+  await manage.click(network)
   await manage.click('清除本地网络授权')
   await manage.click('确认清除授权')
   assert.equal(e.disk.size,0)

@@ -32,7 +32,7 @@ class Session {
   bluetooth: BleInfo | null = null
   startupHint = false
   title = '请先设置开锁方式'
-  detail = '请在雷鸟手机页完成设置'
+  detail = '请在手机的雷鸟 App 中设置'
   readonly deviceBuild = deviceBuild
   private binding = ''
   private pairId = ''
@@ -102,15 +102,16 @@ class Session {
         await this.readBluetooth()
         if (!this.binding) {
           if (prefs?.autoFor) await this.save('bluetooth', this.phrase, false)
-          if (!this.paired) return this.show('请先配对手机', '请在雷鸟手机页打开蓝牙设置')
-          return this.show('请配置蓝牙钥匙', '在手机蓝牙设置中登录并选锁')
+          if (!this.paired) return this.show('请先设置蓝牙开锁', this.bluetooth ?
+            '在手机「星河开门」中配对星河助手' : '在手机「星河开门」中选锁并配对')
+          return this.show('请配置蓝牙钥匙', '在手机「星河开门」中登录并选锁')
         }
       }
       this.automatic = deviceBuild && !!this.binding && prefs?.autoFor === this.tag()
       if (prefs?.autoFor && !this.automatic) await this.save(this.route, this.phrase, false)
       this.startupHint = true
       this.title = this.automatic ? '未自动提交' : '按旋钮开始收音'
-      this.detail = this.automatic ? '请退出后从眼镜主页打开' : '请先隐藏手机上的本应用'
+      this.detail = this.automatic ? '请退出后从眼镜主页打开' : '请先将手机上的雷鸟 App 切到后台'
       if (await coolingDown()) {
         this.spent = true
         return this.show('近期已提交过请求', unknown)
@@ -193,7 +194,7 @@ class Session {
     const until = this.autoUntil
     this.autoUntil = 0
     // Allow both scenes to report visibility before acting. Never re-arm on resume.
-    if (!this.automatic) this.show('即将开始收音', '请在看到正在听后说口令')
+    if (!this.automatic) this.show('即将开始收音', '看到「正在听」后再说口令')
     else this.show('正在核对启动状态', '请保持眼镜页面可见')
     this.timer = setTimeout(() => {
       if (this.timer === undefined) return
@@ -237,7 +238,7 @@ class Session {
   useVoice(phrase: string) {
     const value = phrase.trim()
     if (!validPhrase(value)) {
-      this.show('口令格式不合适', '用 2–12 个汉字或字母，可含数字')
+      this.show('口令格式不合适', '请输入 2–12 个字符，只能用汉字、英文字母和数字，不能全是数字')
       return false
     }
     return this.edit(async () => {
@@ -270,8 +271,8 @@ class Session {
       if (saved) return this.paired ? '蓝牙钥匙已保存' : '已保存，请配对助手'
       return this.paired ? '已选择蓝牙语音' : '蓝牙方式待配对'
     }, () => this.pending ? '请先在网络设置核实上一次结果' :
-      !this.bluetooth ? '请在蓝牙设置中「登录通通锁并选锁」' :
-      !this.paired ? '请在下方完成助手配对' : '首次请先在星河助手开启演练')
+      !this.bluetooth ? '请在「蓝牙 · 星河助手」中登录通通锁并选锁' :
+      !this.paired ? '请返回蓝牙设置，配对星河助手' : '首次使用请先在星河助手中演练')
   }
 
   pairPhone(pin: string) {
@@ -300,7 +301,7 @@ class Session {
         this.binding = ''
         await this.save('bluetooth', this.phrase, false)
       }
-      return '请同步在星河助手解除'
+      return '请同时在星河助手解除配对'
     })
   }
 
@@ -466,7 +467,7 @@ class Session {
     if (this.phase === 'speech') return this.interrupt()
     if (this.phase !== 'idle' || !this.usable || this.spent || this.automatic) return
     this.disarm()
-    if (!this.visible()) return this.show('未启动收音', '请显示眼镜页并隐藏手机页')
+    if (!this.visible()) return this.show('未启动收音', '请保留眼镜页面，将手机应用切到后台')
     const turn = ++this.turn
     const allowed = () => turn === this.turn && this.visible()
     this.phase = 'speech'

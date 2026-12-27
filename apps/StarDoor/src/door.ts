@@ -7,14 +7,14 @@ const lastCommit = 'door.lastCommit.v1'
 const hex64 = /^[0-9a-f]{64}$/
 const invalid = '回执未通过验证'
 const hidden = '请保持眼镜页面可见'
-const unavailable = '请在星河助手开启开锁待命'
-const autoUnavailable = '请在新版星河助手开启蓝牙待命或演练'
+const unavailable = '请在星河助手开启待命或演练'
+const autoUnavailable = '请检查星河助手版本和待命状态'
 const cooldown = 30_000
 const replies: Record<string, string> = {
   '1': '请现场核实门状态',
   '2': '仅演练，未开门',
   '-1': '本次未执行',
-  '-2': '请在手机检查开锁待命',
+  '-2': '请检查星河助手待命状态',
   '-3': '手机蓝牙不可用，未发送',
   '-4': '请现场核查，切勿重复提交',
   '-5': '手机正忙',
@@ -202,7 +202,7 @@ function exchange(pin: string | null, allowed: () => boolean, progress: Progress
     try { await storage.set(pairKey, value); ok = true }
     catch { /* Display no storage or protocol details. */ }
     occupied = false
-    done(ok ? 0 : null, ok ? '请在星河助手开启开锁待命' : '保存失败，请重新配对')
+    done(ok ? 0 : null, ok ? '首次使用请先在星河助手中演练' : '保存失败，请重新配对')
   }
 
   async function commit() {

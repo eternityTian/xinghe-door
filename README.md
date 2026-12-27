@@ -1,35 +1,61 @@
 # 星河开门
 
-雷鸟 iO 眼镜开门项目。日常开发涉及雷鸟 RApp 和 Android 蓝牙助手。手机端配置与使用步骤见 [星河开门使用指南](apps/StarDoor/README.md)。
+戴着雷鸟 iO 到门口，手机留在口袋里。用眼镜旋钮打开「星河开门」，看到「正在听」后说 **开锁**，眼镜会显示本次结果。也可以自定义口令，或主动启用「打开即开锁」。
 
-| 路径 | 内容 |
+**[下载星河助手 APK](https://github.com/eternityTian/xinghe-door/releases/latest/download/Xinghe-Assistant.apk)** · [版本与校验值](https://github.com/eternityTian/xinghe-door/releases/latest) · [蓝牙配置图解](apps/StarDoor/README.md) · [自行构建](docs/development.md)
+
+> 独立开源项目，仅用于本人有权操作的门锁。请保留备用进门方式。语音口令不验证说话人，误启动也可能开门。首次使用建议保留语音模式，先完成蓝牙演练。
+
+## 安装前确认
+
+| 你需要 | 如何确认 |
 | --- | --- |
-| [apps/StarDoor](apps/StarDoor) | 当前 RApp。手机设置页、眼镜页面、口令识别、通通锁授权与钥匙缓存 |
-| [apps/android](apps/android) | Android Gradle 工程。当前助手模块为 [doorlite](apps/android/doorlite)，负责配对、蓝牙待命、执行和通知 |
-| [examples](examples) | 最初的名片示例 HelloWorld、语音实验 VoiceTest、本机通信 LinkTest 和电量查询 StarBattery |
-| [docs](docs) | [接入评估](docs/TTLock接入评估.md)、[锁屏方案](docs/星河助手锁屏常用方案.md)及[早期三应用架构图](docs/星河助手架构图.svg) |
-| [assets](assets) | 应用图标原图和设计说明 |
-| `releases/` | 本机留存的版本包、使用说明和校验清单，未纳入 Git |
+| 雷鸟 iO 和手机上的雷鸟 App | 将 **星河开门** RApp 添加到眼镜主页。Park 上架后可在商店搜索安装，当前上架状态以商店为准。上架前可[从源码构建设备包](docs/development.md)。 |
+| 支持低功耗蓝牙的 Android 12+ 手机 | 在运行雷鸟 App 的**同一台手机**安装 **星河助手**。Release 中的 `Xinghe-Assistant.apk` 支持 arm64-v8a 和 x86_64。无需安装旧版配对或续期应用。 |
+| 合适的电子钥匙 | 蓝牙版目前只接受通通锁中国站的**有效限期授权管理员钥匙**。仅能在通通锁 App 中开门，仍有可能不满足该条件。 |
+| 自己的通通锁开放平台应用 | 在[通通锁开放平台中国站](https://cnopen.ttlock.com/)创建应用，获批后准备同一应用的 `clientId` 和 `clientSecret`，以及持钥账号的登录信息。项目不提供共用凭据。 |
 
-## 在本机开发
+## 第一次用蓝牙开门
 
-在仓库根目录运行以下命令。现有工作区已带本地依赖和签名。检查过程不安装应用、不访问生产账号或连接门锁。
+下图按新版界面绘制，使用模拟数据。点击图片可放大。
 
-```sh
-make check-rapp       # RApp 测试、类型与权限检查、开发包构建和验签
-make check-android    # Mac 工具测试、轻量版离线构建、测试和 APK 检查
-make check            # 依次检查两端
-```
+| ① 雷鸟 App 里选锁 | ② 助手生成配对码 | ③ 回到雷鸟确认 | ④ 助手开启演练 |
+| :---: | :---: | :---: | :---: |
+| [![查找并保存电子钥匙](docs/images/rapp-key.svg)](docs/images/rapp-key.svg) | [![星河助手的眼镜配对页](docs/images/assistant-pair.svg)](docs/images/assistant-pair.svg) | [![输入配对码](docs/images/rapp-pair.svg)](docs/images/rapp-pair.svg) | [![星河助手的演练入口](docs/images/assistant-practice.svg)](docs/images/assistant-practice.svg) |
 
-**打包供真机使用**时，在 `apps/StarDoor` 执行 `npm run package:device`。设备包位于 `apps/StarDoor/build/device/StarDoor.rpk`。普通开发包禁用真实请求。重新打设备包会更换构建编号，更新后要重新确认自动开锁设置。助手输出为 `apps/android/doorlite/build/outputs/apk/release/doorlite-release.apk`。
+1. **选锁**。在手机打开「星河开门 → 蓝牙 · 星河助手 → 登录通通锁并选锁」。按完整别名查找电子钥匙，核对后保存。此步骤不会开锁。
+2. **配对**。在「星河助手 → 眼镜配对」生成并复制 12 位配对码。保持亮屏，90 秒内回到「星河开门」蓝牙页粘贴，点「确认配对」。
+3. **演练**。确认 RApp 首页显示「蓝牙」，退出眼镜上的应用。在助手点「开始演练 · 不开门」，允许附近设备和通知。把手机上的雷鸟 App 切到后台，5 分钟内用眼镜旋钮重新打开应用。第一次请亮屏允许麦克风，看到「正在听」再说「开锁」。演练不连接门锁。
+4. **启用**。看到「演练成功」后，比对两端的蓝牙地址末四位和授权期限。确认无误，在助手点「启用真实蓝牙开锁 → 验证并启用」。看到待命通知后，带手机靠近门锁，即可锁屏使用。请现场核实门是否打开。
 
-## 在新工作区恢复
+日常使用需要助手保持待命。清理后台、强制停止或省电限制都可能中断服务。遇到「结果未知」请先检查门锁，勿反复提交。[查看锁屏、续期、故障排查与停用步骤](apps/StarDoor/README.md)
 
-- RApp 使用 Node.js 22.18 以上的 22.x 或 24.11 及以上版本。在 `apps/StarDoor` 运行 `npm ci`。四个示例有自己的锁文件，在对应目录单独安装依赖。
-- Android 使用 JDK 17、Gradle 8.13、Android SDK 平台 36、Build Tools 35.0.0 和包含 apkanalyzer 的命令行工具。Mac 脚本还需要 Python 3.9 及以上版本。已有 SDK 可通过 `LOCKTEST_SDK` 指定，环境设置见 [env.sh](apps/android/tools/env.sh)。
-- 原工程名 `LockTest` 保留在 Gradle 设置中。轻量版构建会从 `daily`、`door`、`doorall`、`doorrelay` 选取共用代码及资源，需保留这些模块。旧版工具和试验记录从 [Android 说明](apps/android/README.md) 查阅。
-- 离线检查依赖已经准备好的 Gradle 缓存。新环境先在 `apps/android` 运行 `bash tools/build.sh :doorlite:testReleaseUnitTest :doorlite:lintRelease :doorlite:assembleRelease` 准备依赖。已安装的应用需要原签名才能覆盖升级，请先从个人备份恢复签名。
+## 工作原理
 
-## 本地文件与版本管理
+![星河开门架构图。雷鸟端管理钥匙和触发，蓝牙经同机助手执行，网络经通通锁云端和网关执行。](docs/images/architecture.svg)
 
-Git 跟踪源代码、测试、依赖锁文件、Gradle Wrapper、文档和原始素材。本机 SDK、包管理器配置、签名、构建产物和历史安装包由 [忽略规则](.gitignore) 排除。请单独保管 Android 的 `apps/android/.tools/daily-signing/` 和雷鸟本机开发签名。旧 Mac 工具的默认锁别名可选配在 `apps/android/.tools/lock-alias`。不要把通通锁凭据、钥匙或真机日志写入仓库。
+| 方式 | 需要什么 | 验证情况 |
+| --- | --- | --- |
+| **蓝牙，推荐** | 手机在门锁蓝牙范围内，助手待命，无需网关。首次取钥匙及后续复核需联网。 | 雷鸟 iO 与 Redmi Note 14 Pro+（Android 16）已有锁屏真机开锁记录。不同系统的后台策略有差异。 |
+| **网络，实验性** | 普通蓝牙锁必须有在线网关。兼容远程控制的 Wi-Fi 锁可使用自身联网通道。还需远程权限和手机网络，无需助手。 | **未完成远程开锁全流程实测**。当前实测止于无可用网关（`-2012`）。打开远程开关或只读检测通过，均不能保证开锁成功。 |
+
+两种方式分别授权，失败时不会自动切换。**网络模式会绕过助手**，助手的「演练」和「停止待命」都无法阻止远程开门。详见[官方远程开锁接口](https://cnopen.ttlock.com/document-pages/cloud/gateway/unlock)。
+
+## 钥匙、同步与隐私
+
+- RApp 在手机上加密缓存一把蓝牙钥匙。距上次核验满 4 小时后，下次使用时尝试联网复核。离线缓存最长 24 小时，也受原钥匙和访问令牌期限限制。令牌过期需重新登录，原授权到期需联系授权人。语音服务可能另需联网。
+- 登录密码、应用密钥和刷新令牌不持久保存。加密密钥和密文在同一雷鸟应用沙箱中，完整数据泄露可能影响账号下其他门锁。助手仅在真实执行期间临时使用电子钥匙。
+- [数据与权限说明](docs/privacy.md) · [安全反馈](SECURITY.md)。请勿在 Issue、截图或日志中公开凭据、配对码、电子钥匙和门锁标识。
+
+## 参与开发
+
+| 目录 | 内容 |
+| --- | --- |
+| [apps/StarDoor](apps/StarDoor) | TypeScript RApp，手机设置、眼镜交互、通通锁登录和授权、两种开锁方式 |
+| [apps/android/doorlite](apps/android/doorlite) | Android 轻量助手，从同一 Gradle 工程复用部分配对、通知和待命代码 |
+| [examples](examples) | 名片、语音、通信与电量查询实验，日常使用无需安装 |
+| [docs](docs) | [构建与验签](docs/development.md)、[发布流程](docs/releasing.md)、架构图与历史方案。旧三应用架构仅供追溯。 |
+
+准备好依赖后，在项目根目录运行 `make check`。欢迎提交改进，涉及真实开锁的变更请附上离线测试结果。
+
+自有代码采用 [MIT 许可证](LICENSE)。第三方 SDK、工具和素材保留各自权利，见[第三方说明](THIRD_PARTY_NOTICES.md)。本项目与雷鸟、通通锁无官方隶属关系。

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="700" viewBox="0 0 390 700" role="img" aria-labelledby="title desc">
+  <title id="title">星河助手 · 眼镜配对</title>
+  <desc id="desc">未配对时点击生成开门配对码。保持手机亮屏，90 秒内回到星河开门确认配对。</desc>
+  <rect width="390" height="700" rx="20" fill="#0c1830"/>
+  <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" fill="#ebf2ff" font-size="16">
+    <text x="24" y="40" fill="#8bf5d6" font-size="14">星河  /  设备连接</text>
+    <text x="24" y="87" font-size="32" font-weight="700">眼镜配对</text>
+    <text x="24" y="121" fill="#b3c6e5">将助手与本机雷鸟 App 里的「星河开门」</text>
+    <text x="24" y="145" fill="#b3c6e5">配对。已配对可直接返回。</text>
+    <text x="24" y="196" fill="#8bf5d6">尚未配对</text>
+    <text x="24" y="234">生成后有 90 秒可完成配对，锁屏会取消。</text>
+    <rect x="24" y="260" width="342" height="54" rx="17" fill="#8bf5d6"/>
+    <text x="195" y="293" text-anchor="middle" font-size="17" fill="#0c1830">生成开门配对码</text>
+    <text x="24" y="369" font-size="19" font-weight="700">初次设置</text>
+    <g fill="#b3c6e5">
+      <text x="24" y="406">1　生成后点「复制配对码」，也可以</text>
+      <text x="24" y="429">长按数字复制。</text>
+      <text x="24" y="464">2　保持亮屏，在雷鸟「星河开门 → 蓝牙</text>
+      <text x="24" y="487">· 星河助手」粘贴，点「确认配对」。</text>
+      <text x="24" y="522">3　返回「星河助手」，先演练，核对</text>
+      <text x="24" y="545">门锁后再启用真实开锁。</text>
+      <text x="24" y="590" font-size="14">切勿分享配对码。配对不会开锁，也不会向眼镜</text>
+      <text x="24" y="611" font-size="14">发送电子钥匙。</text>
+    </g>
+    <rect x="28" y="644" width="334" height="42" rx="3" fill="#505050"/>
+    <text x="195" y="671" font-size="14" text-anchor="middle">返回星河助手</text>
+  </g>
+</svg>

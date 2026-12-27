@@ -191,40 +191,42 @@ export class PhoneScene extends UIScene {
       const busy = session.phase !== 'idle'
       const network = session.route === 'network'
       this.status.set(session.pathName + '    /    ' + (session.automatic ? '打开即开锁' : '语音口令'))
-      this.triggerHint.set(session.automatic ? '当前打开即开锁，不收音。保存语音口令后将切换为语音模式。' :
-        '看到「正在听」后说「' + session.phrase + '」。最多收音 15 秒，按旋钮可取消。')
+      this.triggerHint.set(session.automatic ? '从眼镜打开应用即可开锁。要恢复语音模式，请编辑并保存口令。' :
+        '眼镜显示「正在听」后，只说「' + session.phrase + '」。最多收音 15 秒，短按旋钮可取消。')
       const ready = session.startupHint
+      const showFormHint = ready || session.title === '请先设置蓝牙开锁' || session.title === '请配置蓝牙钥匙'
       this.title.set(ready ? (network ? '网络授权已保存' : '蓝牙钥匙已保存') : session.title)
-      this.detail.set(ready ? (network ? '请在下方确认目标和触发方式' : '请在星河助手核对待命状态') : session.detail)
+      this.detail.set(ready ? (network ? '请核对门锁和触发方式' : '请确认星河助手已开启待命') : session.detail)
       this.busy.set(busy)
       this.notReady.set(busy || !session.usable || session.automatic || !session.deviceBuild)
       this.autoLabel.set(session.automatic ? '已启用打开即开锁' : '设置' + session.pathName + '打开即开锁')
-      this.autoNote.set(network ? '即使在外地，误启动也可能远程开门。此方式不经过星河助手，没有蓝牙距离限制、助手通知或演练。' :
-        '真实待命时，手机在门锁附近就可能开门。可先在星河助手开启演练。')
+      this.autoNote.set(network ? '即使你不在家，误启动也可能远程开门。网络模式没有距离限制，星河助手的演练、通知和停止待命均不生效。' :
+        '手机在门锁附近且星河助手已启用真实蓝牙开锁时，误启动也可能开门。请先在助手中演练。')
       const ble = session.bluetooth
       const target = ble ? '「' + ble.alias + '」 · 尾号 ' + ble.mac.replace(/:/g,'').slice(-4) : ''
       this.bleStatus.set(ble ? target + (ble.expiresAt > Date.now() ? '\n离线可用至 ' + keyTime(ble.expiresAt) :
-        '\n缓存已到期，下次开锁需联网核验') : '尚未读取蓝牙钥匙。请登录通通锁并指定门锁。')
-      this.blePair.set(session.paired ? '本机已配对。更新助手后无需重复配对。' :
-        '请在星河助手 → 眼镜配对中生成配对码，90 秒内粘贴到下方。')
+        '\n缓存已到期，下次开锁需联网核验') : '先登录通通锁，查找并保存一把电子钥匙。无需网关。')
+      this.blePair.set(session.paired ? '本机已配对。若助手显示未配对，请在两端解除配对后重试。' :
+        '在星河助手点「眼镜配对」，生成并复制配对码。90 秒内回到这里粘贴并确认。请勿分享配对码。')
       this.rehearsalHint.set(network ? '当前仍是网络模式，打开眼镜应用可能真实开门。先保存蓝牙钥匙或点「切换到蓝牙语音」，确认顶部显示蓝牙后再演练。' :
-        '已选蓝牙。请在星河助手 1.0 点「开始演练」，再从眼镜打开应用。演练通过后，在助手核对门锁并启用真实待命。')
+        '首次使用先保存钥匙，再配对助手。配对后，在星河助手点「开始演练 · 不开门」，再从眼镜主页打开星河开门。')
       this.active.set(network ? (session.networkLabel ? '网络目标    ' + session.networkLabel : '网络授权待验证') :
-        session.paired ? (ble ? '蓝牙   ' + target : '已配对 · 请设置蓝牙钥匙') : '请先配对星河助手')
+        session.paired ? (ble ? '蓝牙   ' + target : '已配对 · 请设置蓝牙钥匙') :
+          ble ? '请先配对星河助手' : '首次使用请先选锁，再配对助手')
       this.cannotSaveBle.set(busy || !session.bleTarget)
       this.noBle.set(busy || !ble || !session.deviceBuild)
       this.bleSave.set(session.bleTarget ? '保存「' + session.bleTarget + '」并使用蓝牙' : '加密保存并使用蓝牙')
       this.bleResult.set(session.bleTarget ? '已找到「' + session.bleTarget + '」。请在 90 秒内核对并保存。' :
-        ready ? '查找钥匙不会开门。' : session.title + ' · ' + session.detail)
+        showFormHint ? '查找后请核对锁别名，再保存钥匙。' : session.title + ' · ' + session.detail)
       this.cannotSave.set(busy || !session.canSave)
       this.cannotAck.set(busy || !session.pending)
       if (!busy && this.receiptRead > 0) this.receipt()
       this.noProbe.set(busy || !session.deviceBuild)
       this.verify.set(session.phase === 'probe' ? '正在检测' : '只读检测 · 不开锁')
       this.networkResult.set(session.previewLabel ? '已验证「' + session.previewLabel + '」，90 秒内可保存。' :
-        ready || session.title === '请先配对手机' ? '检测不会开锁，也不会切换当前方式。' : session.title + ' · ' + session.detail)
+        showFormHint ? '检测不会开锁，也不会切换当前方式。' : session.title + ' · ' + session.detail)
       this.info.set(!session.deviceBuild ? '开发构建已停用开锁和账号验证，请使用设备版。' :
-        session.pending ? '请到网络页核实上次结果。' : '切换连接方式后恢复语音口令。设置完成后，请退出再从眼镜主页打开。')
+        session.pending ? '请现场核实门锁状态，再到「网络 · 远程开锁」解除暂停。' : '切换方式会恢复语音模式。设置后请退出应用，再从眼镜主页打开。')
     }))
     this.container.registerSceneCleanup(() => this.reset())
     this.container.registerSceneCleanup(appContext.onSceneVisibilityChanged(({target, visible}) => {
@@ -253,13 +255,14 @@ export class PhoneScene extends UIScene {
           void session.inspectBluetooth()
         }),
         Space(8),
-        routeLink('网络   ·   通通锁直连', '联网检测  ›', this.busy, () => this.nav.push('network')),
+        routeLink('网络   ·   远程开锁', '联网检测  ›', this.busy, () => this.nav.push('network')),
+        Space(8), note('蓝牙锁远程开锁需要在线网关，尚未完成全流程实测。'),
         Space(8), note(this.info), Space(20),
         heading('触发方式'), Space(8),
         note(this.triggerHint), Space(10),
         routeLink('语音口令', '编辑  ›', this.busy, () => this.nav.push('phrase')),
         Space(10), secondary(this.autoLabel,this.notReady,() => this.nav.push('auto')),
-        Space(12), note('打开即开锁不收音。更换安装包、配对或重新授权后需重新开启。'),
+        Space(12), note('「打开即开锁」不收音。更新应用、重新配对或重新授权后需再次启用。'),
       ]).style({width:full,padding:20}),
     ]).style({width:full,height:full,background:0xf1f5f8})
   }
@@ -268,7 +271,7 @@ export class PhoneScene extends UIScene {
     // The phone IME can cover the lower half of the scene without resizing it.
     // Keep the draft scoped to this route and all actions above the keyboard.
     const draft = state(session.phrase)
-    const hint = state('输入 2–12 个汉字或英文字母，可含数字，不含标点和空格。')
+    const hint = state('输入 2–12 个字符，可用汉字、英文字母和数字。不能全是数字，不能含空格或标点。')
     const save = async () => {
       if (this.busy.get()) return
       const entry = this.nav.current()
@@ -301,7 +304,9 @@ export class PhoneScene extends UIScene {
         routeLink('登录通通锁并选锁', '钥匙设置  ›',this.busy,()=>this.nav.push('bleKey')),
         Space(10), secondary('立即同步蓝牙钥匙',this.noBle,() => { void session.refreshBluetooth() }),
         Space(10), secondary('切换到蓝牙语音',this.noBle,() => { void session.useBluetooth() }),
-        Space(20), heading('配对助手'), Space(8), note(this.blePair),
+        Space(20), heading('配对星河助手'), Space(8),
+        note('请在同一台 Android 手机上安装「星河助手」。在 GitHub 搜索 eternityTian/xinghe-door，进入 Releases 下载 APK。'),
+        Space(8), note(this.blePair),
         Space(10),
         TextField({bind:this.pin,placeholder:'12 位开门配对码',keyboardType:'number',imeAction:'done',
           obscureText:true,maxLength:12,autoCorrect:false,softKeyboard:'auto',readOnly:this.busy})
@@ -321,9 +326,9 @@ export class PhoneScene extends UIScene {
   private credentials(): UI {
     return Column({}, [
       Space(12), field(this.alias,'通通锁中的完整锁别名',false,this.busy),
-      Space(8), field(this.appId,'国区应用 clientId',true,this.busy),
+      Space(8), field(this.appId,'通通锁中国站应用 clientId',true,this.busy),
       Space(8), field(this.secret,'同一应用 clientSecret',true,this.busy),
-      Space(8), field(this.account,'手机号或邮箱',true,this.busy),
+      Space(8), field(this.account,'持钥账号的手机号或邮箱',true,this.busy),
       Space(8), field(this.password,'通通锁 App 登录密码',true,this.busy),
     ]).style({width:full})
   }
@@ -333,17 +338,18 @@ export class PhoneScene extends UIScene {
       Column({}, [
         secondary('返回蓝牙设置',this.busy,() => this.nav.pop()), Space(18),
         heading('选择蓝牙门锁'), Space(8),
-        note('先断开调试和抓包。填入通通锁中的完整别名，只查找这把锁的限期授权管理员钥匙。无需网关或远程开锁权限。'),
-        Space(6), note('可切屏复制，每次请在 2 分钟内返回。请用通通锁账号登录，不要填门锁密码。'),
+        note('仅支持限期授权管理员钥匙。请按通通锁 App 中的名称填写完整锁别名。'),
+        Space(6), note('应用编号和密钥来自你在通通锁开放平台中国站创建的应用。大陆手机号填 11 位。请勿输入门锁密码。'),
+        Space(6), note('请先断开调试和抓包。可切屏复制，每次请在 2 分钟内返回。'),
         this.credentials(),
         Space(12), primary('查找电子钥匙 · 不开锁',this.noProbe,() => this.detect('bluetooth')),
         Space(10), Text({str:this.bleResult}).style({width:full,fontSize:16,textColor:ink}),
         Space(12), note('保存会替换本机原蓝牙钥匙并恢复语音模式。密码、应用密钥和刷新令牌不保存。'),
-        Space(8), note('雷鸟本地加密保存电子钥匙和访问令牌。密钥文件与密文在同一应用内，完整数据泄露可能影响其他锁。'),
+        Space(8), note('雷鸟 App 在本机加密保存电子钥匙和访问令牌。加密密钥与密文都在该应用内，完整数据泄露可能影响账号下的其他锁。'),
         Space(12), primary(this.bleSave,this.cannotSaveBle,() => { void session.useBluetooth(true) }),
         Space(10), secondary('清空输入',this.busy,() => this.reset()),
         Space(16), heading('离线使用'), Space(8),
-        note('最多缓存 24 小时。上次核验满 4 小时后，使用时尝试联网更新。离线期间无法即时得知撤权。令牌到期需重新登录。'),
+        note('钥匙最多缓存 24 小时。距上次核验满 4 小时后，下次使用时尝试联网更新。离线期间无法及时发现撤权。令牌到期需重新登录。'),
         Space(8), note('提交会清空输入。切屏或退出本页会取消查找，清除未保存的结果。'),
       ]).style({width:full,padding:20}),
     ]).style({width:full,height:full,background:0xf1f5f8})
@@ -355,8 +361,9 @@ export class PhoneScene extends UIScene {
       Column({}, [
         secondary('返回设置',this.busy,() => this.nav.pop()), Space(18),
         heading('门锁联网检测'), Space(8),
-        note('先断开调试和抓包。登录通通锁后，只读查询门锁电量，检查网关或 Wi-Fi 连接。请勿输入门锁密码。'),
-        Space(6), note('可切到其他应用复制。每次请在 2 分钟内返回，输入只留在内存中。'),
+        note('网络开锁尚未完成全流程实测。蓝牙锁需要在线网关和远程权限。仅打开「远程开锁」开关无法让门锁联网。'),
+        Space(6), note('检测只读取钥匙信息和门锁电量。检测通过也无法保证远程开锁成功。'),
+        Space(6), note('请先断开调试和抓包。用自己的通通锁开放平台中国站应用和持钥账号登录，切勿填门锁密码。切屏复制请在 2 分钟内返回。'),
         this.credentials(),
         Space(12), primary(this.verify,this.noProbe,() => this.detect('network')),
         Space(10), Text({str:this.networkResult}).style({width:full,fontSize:16,textColor:ink}),
@@ -364,10 +371,10 @@ export class PhoneScene extends UIScene {
         Space(10), note('提交检测会清空输入。通过后 90 秒内可选择保存。切屏会取消进行中的检测并清除未保存的检测结果。'),
         Space(18), heading('保存到本机'), Space(6),
         note('加密保存访问令牌、应用编号和目标信息。密码、应用密钥和刷新令牌不保存。令牌到期后需重新登录。'),
-        Space(8), note('密钥文件与密文都在雷鸟应用沙箱中。完整沙箱泄露可能影响账号下其他锁。保存后将使用真实网络开锁。'),
+        Space(8), note('加密密钥与密文都在雷鸟 App 内，完整数据泄露可能影响账号下的其他锁。保存后，下次口令匹配会真实远程开锁。'),
         Space(12), primary('加密保存并切换到网络语音',this.cannotSave,() => { void session.useNetwork(true) }),
         Space(20), heading('管理网络开锁'), Space(6),
-        note('网络方式无需星河助手，助手的演练和停止待命对它无效。'),
+        note('网络方式无需星河助手。在助手中演练或停止待命都无法阻止远程开锁。'),
         Space(8), note(this.recent),
         Space(10), secondary('用已存授权切换到网络语音',this.noProbe,() => { void session.useNetwork(false) }),
         Space(10), secondary('已现场核实，解除暂停',this.cannotAck,() => { void session.confirmChecked() }),
@@ -381,7 +388,7 @@ export class PhoneScene extends UIScene {
       Column({}, [
         this.summary(), Space(22),
         heading('开启后不再需要口令'), Space(10), note(this.active), Space(12), note(this.autoNote),
-        Space(12), note('眼镜页面启动后会直接提交一次。系统无法确认是否由你按下旋钮，重启也可能触发。请断开开发连接。自动上锁无法关上已被推开的门。'),
+        Space(12), note('眼镜应用启动后会直接提交一次开锁请求。系统无法确认谁按了旋钮，应用重启也可能触发。请先断开调试。自动上锁无法关上已被推开的门。'),
         Space(20), primary('确认启用' + session.pathName + '打开即开锁',this.notReady,() => {
           this.nav.pop()
           void session.enableAutomatic()

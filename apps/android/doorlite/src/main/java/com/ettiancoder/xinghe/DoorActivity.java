@@ -69,7 +69,7 @@ public final class DoorActivity extends Activity {
         LinearLayout brand = layout(false);
         brand.setPadding(dp(14),0,0,0);
         text(brand,"星河助手",22,PALE,true,0);
-        text(brand,"眼镜开门    /    蓝牙执行端",13,MUTED,false,2);
+        text(brand,"配合雷鸟「星河开门」使用",13,MUTED,false,2);
         top.addView(brand);
         add(body,top,0);
         LinearLayout card = layout(false);
@@ -100,16 +100,16 @@ public final class DoorActivity extends Activity {
         paint(settings,TILE,PALE);
         text(body,"日常使用",18,PALE,true,22);
         boot = new CheckBox(this);
-        boot.setText("手机重启，首次解锁后恢复待命");
+        boot.setText("手机重启后，首次解锁时恢复待命");
         boot.setTextColor(PALE);
         boot.setFilterTouchesWhenObscured(true);
         boot.setChecked(DoorJournal.prefs(this).getBoolean("bootEnabled",true));
         boot.setOnCheckedChangeListener((v,checked) ->
                 DoorJournal.prefs(this).edit().putBoolean("bootEnabled",checked).commit());
         add(body,boot,6);
-        text(body,"仅恢复上次已启用的开锁待命。停止待命后不会自动开启。",13,MUTED,false,2);
+        text(body,"仅 Android 13 及以上支持。请允许后台自启动，解锁后检查待命通知。演练或手动停止的待命不会恢复。",13,MUTED,false,2);
         text(body,"操作记录",18,PALE,true,23);
-        text(body,"仅存手机最近 50 条 · 新记录在上方",13,MUTED,false,4);
+        text(body,"仅在本机保留最近 50 条，最新记录在上方",13,MUTED,false,4);
         record = text(body,"",14,PALE,false,10);
         record.setBackground(box(TILE,16));
         record.setPadding(dp(14),dp(12),dp(14),dp(12));
@@ -144,17 +144,17 @@ public final class DoorActivity extends Activity {
         if (!clean) {
             state = "升级准备";
             title = "蓝牙开锁已停用";
-            details = "旧版凭据尚未清理或系统存储暂不可用。请解锁手机后清理。新版只在开锁时接收钥匙，不再保存钥匙或续期令牌。";
+            details = "请先在雷鸟 App 的「星河开门」中保存蓝牙钥匙，再清理旧版凭据。若系统存储暂不可用，请解锁手机后重试。";
         } else if (active) {
             state = dry ? "蓝牙演练中 · 不连接门锁" : "蓝牙开锁已启用";
             title = DoorJournal.phase;
-            details = dry ? "先确认雷鸟「星河开门」已选择蓝牙。网络模式会真实开门，无法演练。再从眼镜打开应用，收到演练结果后自动结束。"
-                    : "触发方式由雷鸟手机页设置。自动模式下误启动也可能开门。停止待命只影响蓝牙请求。";
+            details = dry ? "确认「星河开门」首页显示「蓝牙」。网络模式会真实开锁，无法演练。将手机页面切到后台，5 分钟内从眼镜主页打开应用。演练成功后自动停止。"
+                    : "带手机靠近门锁，从眼镜主页打开「星河开门」。若选了「打开即开锁」，误启动也可能开门。停止待命只会拦截后续蓝牙请求。";
         } else {
-            state = "蓝牙开锁已关闭";
-            title = target == null ? "配对后先演练" : "已演练 · 尾号 " + target.tail;
-            details = target == null ? "在雷鸟手机页「星河开门」设置蓝牙方式，配对后从眼镜发起一次演练。助手不保存电子钥匙。重启后无法联网校时，可用有效钥匙重新演练。"
-                    : "原授权最晚至 " + date(target.end) + "。请核对门锁蓝牙地址尾号与预期一致。换锁或重新配对后需再演练。";
+            state = "蓝牙未待命";
+            title = target == null ? "先配对，再演练" : "已演练 · 尾号 " + target.tail;
+            details = target == null ? "先在雷鸟 App 打开「星河开门 → 蓝牙 · 星河助手」，登录通通锁并保存钥匙。回到这里点「眼镜配对」。已配对可直接开始演练。助手不保存电子钥匙。"
+                    : "请与「星河开门」蓝牙页核对门锁地址末 4 位。演练时的钥匙授权最晚至 " + date(target.end) + "。换锁、换钥匙或重新配对后请再演练。";
             if (!DoorJournal.phase.isEmpty()) details += "\n" + DoorJournal.phase;
         }
         mode.setText(state);
@@ -220,7 +220,7 @@ public final class DoorActivity extends Activity {
     private void confirm() {
         if (!DoorNotifications.enabled(this)) {
             new AlertDialog.Builder(this).setTitle("请允许开锁通知")
-                    .setMessage("通知未开启时不会开锁。希望看到弹窗时，还需允许悬浮通知。")
+                    .setMessage("请开启「开门待命」和「开锁请求与结果」两类通知，才能使用蓝牙待命。需要弹窗提醒时，请同时允许悬浮通知。")
                     .setNegativeButton("取消",null).setPositiveButton("通知设置",(d,w) ->
                             startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                                     .putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()))).show();
@@ -231,13 +231,13 @@ public final class DoorActivity extends Activity {
         if (test) { DoorService.start(this,true,null); return; }
         Target target = Target.load(this);
         if (target == null) { tell("请先完成蓝牙演练"); return; }
-        if (!getSystemService(KeyguardManager.class).isDeviceSecure()) { tell("请先设置安全锁屏"); return; }
-        new AlertDialog.Builder(this).setTitle("允许眼镜直接开锁？")
-                .setMessage("仅允许本次演练的门锁，蓝牙地址尾号 " + target.tail + "，最晚至 " + date(target.end)
-                        + "。每次请求都需提供有效钥匙。\n"
-                        + (boot.isChecked() ? "重启后首次解锁会恢复待命。" : "重启后不恢复待命。")
-                        + "\n\n允许语音口令和打开即开锁，手机锁屏时也会执行。自动模式下误启动、语音模式下旁人或录音都可能触发开锁。"
-                        + "\n\n请核对门锁、确保本人有开锁权限并退出调试。")
+        if (!getSystemService(KeyguardManager.class).isDeviceSecure()) { tell("请先为手机设置锁屏密码或图案"); return; }
+        new AlertDialog.Builder(this).setTitle("启用真实蓝牙开锁？")
+                .setMessage("仅限已演练的门锁，蓝牙地址尾号 " + target.tail + "。授权最晚至 " + date(target.end)
+                        + "，每次开锁都需有效钥匙。\n"
+                        + (boot.isChecked() ? "Android 13 及以上会在重启后首次解锁时尝试恢复待命。" : "重启后不恢复待命。")
+                        + "\n\n手机锁屏时也能开锁。语音模式下，旁人或录音说出口令也可能开门。「打开即开锁」模式下，误启动也会发出开锁请求。"
+                        + "\n\n请核对门锁，确认有权开锁并断开调试连接。")
                 .setNegativeButton("取消",null).setPositiveButton("验证并启用",(d,w) -> authenticate(target)).show();
     }
 

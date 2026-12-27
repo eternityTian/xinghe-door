@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="662" viewBox="0 0 1120 662" role="img" aria-labelledby="title desc">
+  <title id="title">星河开门的蓝牙与网络路径</title>
+  <desc id="desc">雷鸟眼镜触发手机雷鸟 App 中的星河开门。RApp 向通通锁中国站取钥匙。蓝牙方式经同机的星河助手执行。网络方式经通通锁云端和网关或兼容 Wi-Fi 锁执行，未完整实测。回执沿原路返回，两条路径不会自动切换。</desc>
+  <defs>
+    <marker id="blue" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3.5"><path fill="#32679b" d="M0 0 7 3.5 0 7Z"/></marker>
+    <marker id="green" orient="auto" markerWidth="7" markerHeight="7" refX="6" refY="3.5"><path fill="#087964" d="M0 0 7 3.5 0 7Z"/></marker>
+    <marker id="gold" orient="auto" markerWidth="7" markerHeight="7" refX="6" refY="3.5"><path fill="#ab5b0e" d="M0 0 7 3.5 0 7Z"/></marker>
+    <style>
+      text{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+      .heading{font-size:24px;font-weight:650;fill:#122d47}
+      .label{font-size:18px;fill:#3f5a73}
+      .path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+      .icon{fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+  </defs>
+  <rect width="1120" height="662" fill="#f2f6fa" rx="24"/>
+  <path fill="#112940" d="M24 0H1096Q1120 0 1120 24V76H0V24Q0 0 24 0Z"/>
+  <g transform="translate(30 18) scale(.72)" class="icon" stroke="#86ebd5" stroke-width="4">
+    <path d="M6 52H54M11 52V9Q11 6 14 6H44Q47 6 47 9V17M20 11L37 17V52M46 42V52"/>
+    <path d="M47 20L50 27L57 30L50 33L47 40L44 33L37 30L44 27Z" fill="#86ebd5" stroke="none"/>
+    <circle cx="28" cy="33" r="2" fill="#86ebd5"/>
+  </g>
+  <text x="88" y="48" fill="#fff" font-weight="600" font-size="26">星河开门</text>
+  <text x="1082" y="47" text-anchor="end" fill="#bed3e4" font-size="19">按所选方式发送一次请求，结果沿原路返回</text>
+  <rect x="32" y="106" width="308" height="105" rx="17" fill="#fff" stroke="#cad8e6"/>
+  <g class="icon" stroke="#2b658f" transform="translate(55 131)">
+    <path d="M0 18H19Q22 18 22 22L20 33Q19 37 15 37H8Q4 37 3 33ZM30 18H49L46 33Q45 37 41 37H34Q30 37 29 33L27 22Q27 18 30 18ZM22 22Q24.5 20 27 22M0 18L6 8M49 18L43 8"/>
+  </g>
+  <text x="122" y="149" class="heading">雷鸟 iO 眼镜</text>
+  <text x="122" y="181" class="label">旋钮打开 · 显示结果</text>
+  <path class="path" d="M186 219V267" stroke="#32679b" marker-end="url(#blue)"/>
+  <text x="202" y="248" class="label">触发</text>
+  <rect x="32" y="276" width="308" height="177" rx="17" fill="#183e61"/>
+  <text x="55" y="312" font-size="17" fill="#aad9fb">手机 · 雷鸟 App 内的 RApp</text>
+  <text x="55" y="353" font-size="27" font-weight="650" fill="#fff">星河开门</text>
+  <text x="55" y="391" font-size="19" fill="#ecf5ff">选锁、加密缓存、选择方式</text>
+  <text x="55" y="422" font-size="19" fill="#ecf5ff">语音口令或打开即开锁</text>
+  <path class="path" d="M186 463V518" stroke="#32679b" marker-start="url(#blue)" marker-end="url(#blue)"/>
+  <text x="204" y="497" class="label">HTTPS</text>
+  <rect x="32" y="528" width="308" height="100" rx="17" fill="white" stroke="#cad8e6"/>
+  <text x="55" y="568" class="heading">通通锁中国站</text>
+  <text x="55" y="601" class="label">登录、获取和复核电子钥匙</text>
+  <g class="path">
+    <path stroke="#087964" marker-end="url(#green)" d="M340 318H392Q407 318 407 303V226Q407 211 422 211H485"/>
+    <path stroke="#ab5b0e" stroke-dasharray="7 7" marker-end="url(#gold)" d="M340 413H392Q407 413 407 428V483Q407 498 422 498H485"/>
+  </g>
+  <text x="412" y="191" text-anchor="middle" fill="#08735f" font-size="18">本机加密</text>
+  <text x="412" y="529" text-anchor="middle" fill="#98500b" font-size="18">HTTPS</text>
+  <rect x="494" y="106" width="326" height="220" rx="17" fill="#e1f5ef" stroke="#8acdbf"/>
+  <text x="518" y="145" fill="#086856" font-size="18" font-weight="600">蓝牙 · 已有真机实测</text>
+  <text x="518" y="191" class="heading">星河助手</text>
+  <text x="518" y="225" class="label">同一部 Android 手机待命</text>
+  <text x="518" y="256" class="label">配对、演练、蓝牙执行与通知</text>
+  <text x="518" y="294" font-size="17" fill="#086856">仅真实执行时接收本次钥匙</text>
+  <rect x="494" y="401" width="326" height="227" rx="17" fill="#fff4e3" stroke="#dfa969"/>
+  <text x="518" y="441" fill="#8a4604" font-size="18" font-weight="600">网络 · 未完整实测</text>
+  <text x="518" y="486" class="heading">通通锁云端</text>
+  <text x="518" y="521" class="label">复核远程权限后下发指令</text>
+  <text x="518" y="552" class="label">依赖网关或兼容的 Wi-Fi 锁</text>
+  <text x="518" y="596" font-size="17" fill="#8a4604">绕过助手，无法用助手演练</text>
+  <path class="path" d="M820 212H863Q879 212 879 228V288Q879 304 895 304H921" stroke="#087964" marker-end="url(#green)"/>
+  <text x="880" y="191" text-anchor="middle" font-size="18" fill="#08735f">BLE</text>
+  <path class="path" d="M820 500H863Q879 500 879 484V443Q879 427 895 427H921" stroke="#ab5b0e" stroke-dasharray="7 7" marker-end="url(#gold)"/>
+  <rect x="930" y="244" width="158" height="242" rx="20" fill="#fff" stroke="#cad8e6"/>
+  <g class="icon" stroke="#183e61" transform="translate(976 285)">
+    <rect x="4" y="31" width="58" height="51" rx="11"/>
+    <path d="M16 31V20A17 17 0 0 1 50 20V31M33 56V65"/>
+    <circle cx="33" cy="53" r="4" fill="#183e61"/>
+  </g>
+  <text x="1009" y="411" text-anchor="middle" class="heading">目标门锁</text>
+  <text x="1009" y="446" text-anchor="middle" class="label">现场核实</text>
+</svg>
