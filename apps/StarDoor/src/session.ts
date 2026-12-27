@@ -3,7 +3,7 @@ import { coolingDown, forget, pairBinding, pair, request } from './door'
 import { listen, validPhrase } from './speech'
 import { AUTO_BUILD_ID } from './build-id'
 import { acknowledge, pendingReceipt, remoteRequest } from './remote'
-import { probe, safeMessage, validGrant, type Grant, type Login } from './cloud'
+import { LoginRejected, probe, safeMessage, validGrant, type Grant, type Login } from './cloud'
 import { readGrant, clearGrant, sealGrant } from './vault'
 import { checkBle, saveBle, clearBle, readBle, resolveBle, type BleInfo, type BleEnrollment } from './ble'
 
@@ -325,7 +325,7 @@ class Session {
     } else if (preview) this.show('检测结果已清除', '未保存新授权')
   }
 
-  async detect(form: Login, route: Route = 'network') {
+  async detect(form: Login, route: Route = 'network', onRejected?: (form: Login, hint: string) => void) {
     if (this.phase !== 'idle' || !this.onPhone()) return
     if (!deviceBuild) return this.show('请使用设备版', '请先断开调试连接')
     this.disarm()
@@ -351,7 +351,13 @@ class Session {
       if (turn !== this.turn) return
       this.cancel = undefined
       this.phase = 'idle'
-      this.show(local ? '未保存蓝牙钥匙' : '未保存网络授权', safeMessage(error))
+      const hint = safeMessage(error)
+      if (onRejected && error instanceof LoginRejected && !controller.signal.aborted && this.onPhone()) {
+        this.show('登录未通过', hint)
+        if (turn === this.turn && this.onPhone()) onRejected(form, hint)
+      } else {
+        this.show(local ? '未保存蓝牙钥匙' : '未保存网络授权', hint)
+      }
     } finally {
       clearTimeout(timeout)
       if (turn === this.turn) this.cancel = undefined

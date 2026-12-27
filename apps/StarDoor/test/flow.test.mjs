@@ -66,13 +66,14 @@ async function launch(env, phone) {
     async fetch(url,options) {
       const path=new URL(url).pathname
       env.calls.push(path)
+      if(path==='/oauth2/token' && env.login) return env.login()
       const rows={
         '/oauth2/token':{access_token:'PRIVATE_fake_token',expires_in:3600},
         '/v3/key/list':{list:[{keyId:15,lockId:222,lockAlias:'合成测试锁',remoteEnable:1,
           keyStatus:'110401',keyRight:1,userType:'110302',startDate:1,endDate:1900000000000,
           lockMac:'01:23:45:67:89:AB',lockData:'PRIVATE_fake_lockdata', ...env.key}],
           pageNo:1,total:1,pageSize:20,pages:1},
-        '/v3/lock/queryElectricQuantity':{electricQuantity:45},
+        '/v3/lock/queryElectricQuantity':env.gateway ?? {electricQuantity:45},
         '/v3/lock/unlock':{errcode:0},
       }
       if(path==='/v3/lock/unlock') env.post = Object.fromEntries(new URLSearchParams(options.body))
@@ -103,7 +104,7 @@ async function launch(env, phone) {
   function field(label) {
     const node=elements(scenes.phone).find(n=>n.props.placeholder?.includes(label))
     assert.ok(node,label)
-    return node.props.bind
+    return node
   }
   return {
     session:modules['./session'].session,
@@ -120,8 +121,13 @@ async function launch(env, phone) {
       el.click()
       await flush()
     },
-    input(label,text){ field(label).set(text) },
-    read(label){return field(label).get()},
+    input(label,text){
+      const node=field(label)
+      node.props.bind.set(text)
+      node.textChange?.({text})
+    },
+    read(label){return field(label).props.bind.get()},
+    masked(label){return !!field(label).props.obscureText},
     phoneVisible(visible) {
       phone=visible
       for (const notify of watchers) notify({target:'phone',visible})
@@ -209,6 +215,99 @@ test('validation and storage errors stay next to the phrase field and preserve t
   assert.equal(ui.session.phrase,'芝麻开门')
   assert.ok(ui.screen().includes('星河开门'))
 })
+
+for (const [route,submit,code] of [
+  ['登录通通锁并选锁','查找电子钥匙 · 不开锁',10007],
+  [network,'只读检测 · 不开锁',10001],
+]) {
+  async function openLogin(e) {
+    const ui=await launch(e,true)
+    if (route!==network) await ui.click('蓝牙   ·   星河助手')
+    await ui.click(route)
+    return ui
+  }
+
+  test(route+' keeps local mistakes editable and allows a one-field correction',async()=>{
+    const e=shared()
+    const ui=await openLogin(e)
+    assert.equal(ui.masked('手机号'),false)
+    for (const field of ['登录密码','clientId','clientSecret']) assert.equal(ui.masked(field),true)
+    const short={...form,'手机号':'130'+'0'.repeat(7)}
+    fill(ui,short)
+    await ui.click(submit)
+    expectForm(ui,short)
+    assert.match(ui.screen().join(' '),/当前 10 位/)
+    expectNoSideEffects(e)
+    ui.input('手机号',short['手机号']+'0')
+    assert.doesNotMatch(ui.screen().join(' '),/当前 10 位/)
+    await ui.click(submit)
+    expectForm(ui)
+    assert.ok(ui.session.canSave || ui.session.bleTarget)
+    ui.input('锁别名','另一把合成测试锁')
+    assert.ok(!ui.session.canSave && !ui.session.bleTarget)
+    assert.deepEqual(e.writes,[])
+  })
+
+  test(route+' restores only rejected sign-ins, with a fixed two-minute retry window',async()=>{
+    const e=shared()
+    e.login=()=>Response.json({errcode:code,errmsg:'PRIVATE_server_detail'})
+    const ui=await openLogin(e)
+    fill(ui)
+    await ui.click(submit)
+    expectForm(ui,form)
+    assert.ok(ui.screen().join(' ').includes(String(code)))
+    assert.doesNotMatch(ui.screen().join(' '),/PRIVATE|dummy@example/)
+    await ui.tick(119999)
+    expectForm(ui,form)
+    ui.input('手机号','123')
+    await ui.click(submit)
+    expectForm(ui,{...form,'手机号':'123'})
+    await ui.tick(1)
+    expectForm(ui)
+    assert.deepEqual(e.calls,['/oauth2/token'])
+    fill(ui)
+    await ui.click(submit)
+    ui.input('登录密码','PRIVATE_corrected')
+    delete e.login
+    await ui.click(submit)
+    expectForm(ui)
+    assert.ok(ui.session.canSave || ui.session.bleTarget)
+    await ui.click('清空输入')
+    assert.ok(!ui.session.canSave && !ui.session.bleTarget)
+    if (route===network) e.gateway={errcode:-2012}
+    else e.key={lockAlias:'另一把合成测试锁'}
+    fill(ui)
+    await ui.click(submit)
+    expectForm(ui)
+    assert.ok(!ui.session.canSave && !ui.session.bleTarget)
+    assert.deepEqual(e.writes,[])
+  })
+
+  test(route+' drops rejected entries on hide, clear, back and late responses',async()=>{
+    const e=shared()
+    e.login=()=>new Response(null,{status:401})
+    const ui=await openLogin(e)
+    for (const reason of ['hide','clear','back','suspended']) {
+      fill(ui)
+      await ui.click(submit)
+      expectForm(ui,form)
+      ui.input('clientSecret','PRIVATE_edit')
+      if (reason==='hide') { ui.phoneVisible(false); ui.phoneVisible(true) }
+      if (reason==='clear') await ui.click('清空输入')
+      if (reason==='back') { ui.back(); await ui.click(route) }
+      if (reason==='suspended') { ui.suspend(120001); await ui.click(submit) }
+      expectForm(ui)
+    }
+    assert.equal(e.calls.length,4)
+    fill(ui)
+    const pending=ui.click(submit)
+    ui.back()
+    await ui.click(route)
+    await pending
+    expectForm(ui)
+    assert.deepEqual(e.writes,[])
+  })
+}
 
 test('returning from another app resumes editing with an independent two-minute window on every trip',async()=>{
   const e=shared()

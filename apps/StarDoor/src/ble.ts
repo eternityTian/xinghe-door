@@ -56,8 +56,8 @@ async function fetchLease(ticket: Ticket, signal: AbortSignal, previous?: BleLea
 }
 
 export async function checkBle(form: Login, signal: AbortSignal): Promise<BleEnrollment> {
+  const ticket = await authenticate(form, signal)
   try {
-    const ticket = await authenticate(form, signal)
     const lease = await fetchLease(ticket, signal)
     signal.throwIfAborted()
     const enrollment = Object.freeze({lease:Object.freeze(lease), clientId:ticket.clientId,

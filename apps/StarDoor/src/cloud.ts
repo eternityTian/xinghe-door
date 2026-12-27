@@ -35,6 +35,9 @@ export class Problem extends Error {
     super(message)
   }
 }
+// Only an explicit rejection at the sign-in endpoint can restore a submitted form.
+export class LoginRejected extends Problem {}
+
 export function safeMessage(error: unknown): string {
   return error instanceof Problem ? error.message : network
 }
@@ -74,12 +77,39 @@ export function validGrant(input: unknown): input is Grant {
     input.expiresAt > Date.now()
 }
 
-function account(input: string): string {
+// Return a canonical phone number without rewriting text while an IME is composing.
+// A validation message can appear on the phone, so never include the input in it.
+function account(input: string) {
   const user = input.trim()
-  const phone = user.replace('＋', '+').replace(/[\s()-]/g, '')
-  if (/^(?:\+?86)?1[3-9]\d{9}$/.test(phone)) return '+86' + phone.slice(-11)
-  check(user.length <= 254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(user), '请填写通通锁 App 手机号或邮箱')
-  return user
+  if (!user) return {value:'', error:'请填写持钥账号的手机号或邮箱'}
+  if (user.includes('@') || user.includes('＠')) {
+    const valid = user.length <= 254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(user)
+    return valid ? {value:user, error:''} : {value:'', error:'请检查邮箱格式，例如 name@example.com'}
+  }
+  const phone = user.replace(/[０-９]/g, d => String(d.charCodeAt(0) - 0xff10))
+    .replace('＋', '+').replace(/[\s()（）\u200b\u200e\u200f‐‑–－-]/g, '')
+    .replace(/^\+?86/, '')
+  if (!/^\d+$/.test(phone)) return {value:'', error:'请填写大陆手机号或完整邮箱'}
+  if (phone.length !== 11) return {value:'', error:'大陆手机号应为 11 位，当前 ' + phone.length + ' 位'}
+  if (!/^1[3-9]/.test(phone)) return {value:'', error:'请检查大陆手机号的前两位'}
+  return {value:'+86' + phone, error:''}
+}
+
+// Use exactly the same validators before clearing the draft and before sending OAuth.
+export function validateLogin(form: Login) {
+  const user = account(form.username)
+  const errors = {
+    alias:!form.alias.trim() ? '请填写完整锁别名' : form.alias.trim() !== form.alias ?
+      '请去掉锁别名首尾的空格' : validAlias(form.alias) ? '' : '请检查锁别名长度和特殊字符',
+    clientId:credential(form.clientId.trim()) ? '' : !form.clientId.trim() ? '请填写应用编号 clientId' :
+      '应用编号含空格或不支持的字符',
+    clientSecret:credential(form.clientSecret.trim()) ? '' : !form.clientSecret.trim() ? '请填写应用密钥 clientSecret' :
+      '应用密钥含空格或不支持的字符',
+    username:user.error,
+    password:typeof form.password === 'string' && form.password.length > 0 && form.password.length <= 4096 ?
+      '' : '请填写通通锁 App 登录密码',
+  }
+  return {errors, username:user.value}
 }
 
 // Fetch has no aggregate response cap in the RApp host. Bound each page including lockData.
@@ -122,19 +152,27 @@ async function request(path: typeof token | typeof keys | typeof online,
       {Accept:'application/json', 'Content-Type':'application/x-www-form-urlencoded'},
     body:query ? undefined : form,
   }).catch(() => { throw new Problem(network, 'temporary') })
+  const denied = response.status === 401 || response.status === 403
+  const denial = () => path === token ? new LoginRejected('请核对通通锁账号、密码和应用凭据') :
+    new Problem(expired, 'revoked')
   const data = await readBody(response, signal).catch(error => {
-    if (response.status === 401 || response.status === 403) throw new Problem(expired, 'revoked')
+    if (denied) throw denial()
     if (response.status >= 500 || response.status === 429) throw new Problem(network, 'temporary')
     throw error
   })
   const code = 'errcode' in data ? integer(data.errcode) : 0
   if (code !== 0) {
     const hint = diagnostics[code] ?? '通通锁请求未通过'
+    if (path === token && response.status < 500 && response.status !== 429 &&
+        [10000,10001,10007,30008].includes(code)) throw new LoginRejected(hint + '（' + code + '）')
+    if (denied && path === token) throw denial()
     const kind = [10000,10001,10003,10004,10007,20002,-1003,-1008,-2018,-2025].includes(code) ? 'revoked' :
       [30006,30007,90000].includes(code) ? 'temporary' : 'invalid'
     throw new Problem(Math.abs(code) <= 99999 ? hint + '（' + code + '）' : hint, kind)
   }
-  if (response.status === 401 || response.status === 403) throw new Problem(expired, 'revoked')
+  if (denied) throw denial()
+  if (path === token && [200,400].includes(response.status) &&
+      (data.error === 'invalid_grant' || data.error === 'invalid_client')) throw denial()
   if (response.status >= 500 || response.status === 429) throw new Problem(network, 'temporary')
   check(response.status === 200 && !response.redirected && !('error' in data))
   return data
@@ -209,6 +247,7 @@ async function target(session: Ticket, signal: AbortSignal): Promise<Grant> {
 }
 
 function sanitized(error: unknown, signal: AbortSignal): Problem {
+  if (!signal.aborted && error instanceof LoginRejected) return error
   return new Problem(signal.aborted ? '核验已取消或超时' : safeMessage(error))
 }
 
@@ -217,12 +256,9 @@ export async function authenticate(form: Login, signal: AbortSignal): Promise<Ti
     signal.throwIfAborted()
     const clientId = form.clientId.trim()
     const clientSecret = form.clientSecret.trim()
-    const username = account(form.username)
+    const {username, errors} = validateLogin(form)
+    for (const message of Object.values(errors)) check(!message, message)
     const alias = form.alias
-    check(credential(clientId) && credential(clientSecret), '请核对国区应用编号和密钥')
-    check(validAlias(alias), '请填写准确的锁别名')
-    check(typeof form.password === 'string' && form.password.length > 0 && form.password.length <= 4096,
-      '请填写通通锁 App 登录密码')
     // Required by the CN OAuth2 password grant. Preserve password whitespace and UTF-8.
     const password = crypto.createHash('md5').update(form.password, 'utf8').digest('hex')
     check(/^[a-f0-9]{32}$/.test(password))

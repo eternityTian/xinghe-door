@@ -1,4 +1,5 @@
 import { appContext, Button, Color, Column, Dimension, Row, Scroll, Space, state, Text, TextField, UIScene, Navigation, navigationController, type DesignTokenOverrides, type State, type Timeout, type UI } from 'rapp'
+import { validateLogin, type Login } from './cloud'
 import { session } from './session'
 import { recentRemote } from './remote'
 
@@ -94,9 +95,8 @@ function secondary(label: string | State<string>, disabled: State<boolean>, run:
     .style({width:full,height:46,fontSize:16,borderRadius:14,textColor:ink,
       background:{normal:0xdfeaf5,focused:0xcbdcf1,disabled:0xe2e8ed}}).onClick(run)
 }
-function field(bind: State<string>, placeholder: string, obscureText: boolean, readOnly: State<boolean>): UI {
-  return TextField({bind, placeholder, obscureText, maxLength:256, autoCorrect:false, softKeyboard:'auto', readOnly})
-    .style({width:full,height:48,fontSize:16,textColor:ink,placeholderColor:muted,padding:12,background:0xffffff,borderRadius:12})
+function loginField(label: string, placeholder: string, obscureText: boolean) {
+  return {label, placeholder, obscureText, bind:state(''), caption:state(label), color:state<number>(muted)}
 }
 
 export class PhoneScene extends UIScene {
@@ -121,12 +121,16 @@ export class PhoneScene extends UIScene {
   private readonly cannotAck = state(true)
   private readonly pin = state('')
   private readonly triggerHint = state('')
-  private readonly appId = state('')
-  private readonly secret = state('')
-  private readonly account = state('')
-  private readonly password = state('')
-  private readonly alias = state('')
-  private draftExpiry?: {since: number, timer: Timeout}
+  private readonly fields = {
+    alias:loginField('锁别名','通通锁中的完整锁别名',false),
+    clientId:loginField('应用编号','通通锁中国站应用 clientId',true),
+    clientSecret:loginField('应用密钥','同一应用 clientSecret',true),
+    username:loginField('持钥账号','11 位大陆手机号或邮箱',false),
+    password:loginField('登录密码','通通锁 App 登录密码',true),
+  }
+  private readonly fieldNames = Object.keys(this.fields) as (keyof Login)[]
+  private showErrors = false
+  private draftExpiry?: {since: number, timer: Timeout, retry: boolean}
   private readonly autoLabel = state('')
   private readonly autoNote = state('')
   private readonly active = state('')
@@ -144,43 +148,66 @@ export class PhoneScene extends UIScene {
   private readonly noProbe = state(false)
   private readonly info = state('')
 
+  private feedback(text: string) {
+    this.bleResult.set(text)
+    this.networkResult.set(text)
+  }
+
   private clearDraft() {
     if (this.draftExpiry) clearTimeout(this.draftExpiry.timer)
     this.draftExpiry = undefined
-    this.secret.set('')
-    this.password.set('')
-    this.account.set('')
-    this.appId.set('')
-    this.alias.set('')
+    this.showErrors = false
+    for (const field of Object.values(this.fields)) {
+      field.bind.set('')
+      field.caption.set(field.label)
+      field.color.set(muted)
+    }
   }
 
   private reset() {
     this.pin.set('')
     this.clearDraft()
     session.hideSettings()
+    this.feedback('')
+  }
+
+  private startExpiry(retry: boolean) {
+    const since = Date.now()
+    const timer = setTimeout(() => {
+      if (this.draftExpiry?.timer === timer) this.expire()
+    }, draftLifetime)
+    this.draftExpiry = {since, timer, retry}
+  }
+
+  private expire() {
+    this.clearDraft()
+    this.feedback('已超时，输入已清空。请重新填写。')
+  }
+
+  // A suspended host can defer timers. Recheck before editing or submitting too.
+  private expired() {
+    if (!this.draftExpiry) return false
+    const elapsed = Date.now() - this.draftExpiry.since
+    if (elapsed >= 0 && elapsed < draftLifetime) return false
+    this.expire()
+    return true
   }
 
   private phoneVisibility(visible: boolean) {
-    if (!visible) {
-      // Only unsubmitted fields may survive a brief trip to another app.
-      // Session.changed still cancels probes and discards unconfirmed grants.
-      this.pin.set('')
-      if (this.draftExpiry || ![this.alias, this.appId, this.secret, this.account, this.password]
-        .some(input => input.get().length > 0)) return
-      const since = Date.now()
-      const timer = setTimeout(() => {
-        if (this.draftExpiry?.timer === timer) this.clearDraft()
-      }, draftLifetime)
-      this.draftExpiry = {since, timer}
-      return
-    }
     const expiry = this.draftExpiry
-    if (!expiry) return
-    // Android may suspend timers in the background. Check elapsed time on resume too.
-    clearTimeout(expiry.timer)
-    this.draftExpiry = undefined
-    const away = Date.now() - expiry.since
-    if (away < 0 || away >= draftLifetime) this.clearDraft()
+    if (!visible) {
+      this.pin.set('')
+      if (expiry?.retry) {
+        this.clearDraft()
+        this.feedback('已切出页面，重试信息已清空。')
+      } else if (!expiry && Object.values(this.fields).some(field => field.bind.get())) {
+        this.startExpiry(false)
+      }
+    } else if (expiry && !this.expired() && !expiry.retry) {
+      // Only a never-submitted draft gets a fresh window on each trip.
+      clearTimeout(expiry.timer)
+      this.draftExpiry = undefined
+    }
   }
 
   private receipt() {
@@ -190,11 +217,45 @@ export class PhoneScene extends UIScene {
     }).catch(() => {})
   }
 
+  private login(): Login {
+    const f = this.fields
+    return {alias:f.alias.bind.get(), clientId:f.clientId.bind.get(), clientSecret:f.clientSecret.bind.get(),
+      username:f.username.bind.get(), password:f.password.bind.get()}
+  }
+
+  private validate(form: Login) {
+    const {errors} = validateLogin(form)
+    for (const key of this.fieldNames) {
+      const field = this.fields[key]
+      field.caption.set(errors[key] || field.label)
+      field.color.set(errors[key] ? 0xb42318 : muted)
+    }
+    const error = Object.values(errors).find(Boolean)
+    this.showErrors = !!error
+    const limit = this.draftExpiry?.retry ? '登录未通过后，输入最多保留 2 分钟，切屏即清空。' : ''
+    this.feedback(error ? '未提交，输入已保留。' + error + '。' + limit : limit)
+    return !error
+  }
+
+  private editField() {
+    if (this.busy.get() || this.expired()) return
+    // A previous result must never be saved after editing the target or account.
+    session.hideSettings()
+    if (this.showErrors) this.validate(this.login())
+    else if (!this.draftExpiry?.retry) this.feedback('')
+  }
+
   private detect(route: 'bluetooth' | 'network') {
-    const form = {clientId:this.appId.get(), clientSecret:this.secret.get(), username:this.account.get(),
-      password:this.password.get(), alias:this.alias.get()}
-    this.reset()
-    void session.detect(form, route)
+    if (this.busy.get() || this.expired()) return
+    session.hideSettings()
+    const form = this.login()
+    if (!this.validate(form)) return
+    this.clearDraft()
+    void session.detect(form, route, (values, hint) => {
+      this.startExpiry(true)
+      for (const key of this.fieldNames) this.fields[key].bind.set(values[key])
+      this.feedback('登录未通过。' + hint + '。可直接修改，输入仅在本页保留 2 分钟，切屏即清空。')
+    })
   }
 
   protected override onCreate() {
@@ -334,13 +395,22 @@ export class PhoneScene extends UIScene {
     ]).style({width:full,height:full,background:0xf1f5f8})
   }
 
+  private input(key: keyof Login): UI {
+    const {bind, placeholder, obscureText, caption, color} = this.fields[key]
+    return Column({}, [
+      Space(10), Text({str:caption}).style({width:full,fontSize:14,textColor:color}), Space(4),
+      TextField({bind, placeholder, obscureText, maxLength:256, autoCorrect:false,
+        softKeyboard:'auto', readOnly:this.busy})
+        .style({width:full,height:48,fontSize:16,textColor:ink,placeholderColor:muted,
+          padding:12,background:0xffffff,borderRadius:12})
+        .onEvent('textChange', () => this.editField()),
+    ]).style({width:full})
+  }
+
   private credentials(): UI {
     return Column({}, [
-      Space(12), field(this.alias,'通通锁中的完整锁别名',false,this.busy),
-      Space(8), field(this.appId,'通通锁中国站应用 clientId',true,this.busy),
-      Space(8), field(this.secret,'同一应用 clientSecret',true,this.busy),
-      Space(8), field(this.account,'持钥账号的手机号或邮箱',true,this.busy),
-      Space(8), field(this.password,'通通锁 App 登录密码',true,this.busy),
+      this.input('alias'), this.input('clientId'), this.input('clientSecret'),
+      this.input('username'), this.input('password'),
     ]).style({width:full})
   }
 
@@ -350,8 +420,8 @@ export class PhoneScene extends UIScene {
         secondary('返回蓝牙设置',this.busy,() => this.nav.pop()), Space(18),
         heading('选择蓝牙门锁'), Space(8),
         note('仅支持限期授权管理员钥匙。请按通通锁 App 中的名称填写完整锁别名。'),
-        Space(6), note('应用编号和密钥来自你在通通锁开放平台中国站创建的应用。大陆手机号填 11 位。请勿输入门锁密码。'),
-        Space(6), note('请先断开调试和抓包。可切屏复制，每次请在 2 分钟内返回。'),
+        Space(6), note('应用编号和密钥来自你在通通锁开放平台中国站创建的应用。大陆手机号可带 +86。请勿输入门锁密码。'),
+        Space(6), note('请先断开调试和抓包。提交前可切屏复制，每次请在 2 分钟内返回。'),
         this.credentials(),
         Space(12), primary('查找电子钥匙 · 不开锁',this.noProbe,() => this.detect('bluetooth')),
         Space(10), Text({str:this.bleResult}).style({width:full,fontSize:16,textColor:ink}),
@@ -361,7 +431,7 @@ export class PhoneScene extends UIScene {
         Space(10), secondary('清空输入',this.busy,() => this.reset()),
         Space(16), heading('离线使用'), Space(8),
         note('钥匙最多缓存 24 小时。距上次核验满 4 小时后，下次使用时尝试联网更新。离线期间无法及时发现撤权。令牌到期需重新登录。'),
-        Space(8), note('提交会清空输入。切屏或退出本页会取消查找，清除未保存的结果。'),
+        Space(8), note('切屏或退出本页会取消查找，清除未保存的结果。'),
       ]).style({width:full,padding:20}),
     ]).style({width:full,height:full,background:0xf1f5f8})
   }
@@ -374,12 +444,12 @@ export class PhoneScene extends UIScene {
         heading('门锁联网检测'), Space(8),
         note('网络开锁尚未完成全流程实测。蓝牙锁需要在线网关和远程权限。仅打开「远程开锁」开关无法让门锁联网。'),
         Space(6), note('检测只读取钥匙信息和门锁电量。检测通过也无法保证远程开锁成功。'),
-        Space(6), note('请先断开调试和抓包。用自己的通通锁开放平台中国站应用和持钥账号登录，切勿填门锁密码。切屏复制请在 2 分钟内返回。'),
+        Space(6), note('请先断开调试和抓包。用自己的通通锁开放平台中国站应用和持钥账号登录，切勿填门锁密码。提交前切屏复制请在 2 分钟内返回。'),
         this.credentials(),
         Space(12), primary(this.verify,this.noProbe,() => this.detect('network')),
         Space(10), Text({str:this.networkResult}).style({width:full,fontSize:16,textColor:ink}),
-        Space(10), secondary('清空输入',this.busy,() => this.clearDraft()),
-        Space(10), note('提交检测会清空输入。通过后 90 秒内可选择保存。切屏会取消进行中的检测并清除未保存的检测结果。'),
+        Space(10), secondary('清空输入',this.busy,() => this.reset()),
+        Space(10), note('通过后 90 秒内可选择保存。切屏会取消进行中的检测并清除未保存的检测结果。'),
         Space(18), heading('保存到本机'), Space(6),
         note('加密保存访问令牌、应用编号和目标信息。密码、应用密钥和刷新令牌不保存。令牌到期后需重新登录。'),
         Space(8), note('加密密钥与密文都在雷鸟 App 内，完整数据泄露可能影响账号下的其他锁。保存后，下次口令匹配会真实远程开锁。'),

@@ -76,7 +76,8 @@ function host(...replies) {
 }
 
 test('read-only probe normalizes the CN account, hashes UTF-8 exactly and returns only the grant', async () => {
-  for (const username of [form.username,'86'+form.username,'+86 '+form.username,'demo+alias@example.org']) {
+  for (const username of [form.username,'86'+form.username,'+86 '+form.username,
+    '（＋８６）１３０ ００００－００００','+86\u200b130‑0000-0000','demo+alias@example.org']) {
     const h = host(login,page(key),online)
     const result = await h.probe({...form,username})
     assert.deepEqual({...result},grant)
@@ -101,7 +102,8 @@ test('permanent owner and timed delegated admin accept numeric strings and cap e
 })
 
 test('malformed login input makes no request and invalid OAuth payload cannot reach the lock', async () => {
-  for (const fields of [{alias:' '},{alias:form.alias+' '},{username:'12345'},{clientId:''},{password:''},{clientSecret:' '}]) {
+  for (const fields of [{alias:' '},{alias:form.alias+' '},{username:'12345'},{username:'illegal@'},
+    {username:'+86+86'+form.username},{username:'120'+'0'.repeat(8)},{clientId:''},{password:''},{clientSecret:' '}]) {
     const h = host()
     await h.rejects(h.probe({...form,...fields}))
     h.check([])
@@ -197,6 +199,22 @@ test('provider and transport errors never relay sensitive details, even for a fa
   const h = host(Response.json({errcode:10007,errmsg:'PRIVATE_account'},{status:401}))
   await h.rejects(h.probe(),/账号.*10007/)
   h.check([token])
+})
+
+test('only explicit token denials qualify for in-memory sign-in retry',async()=>{
+  for (const response of [new Response(null,{status:403}),
+    Response.json({error:'invalid_grant',error_description:'PRIVATE_reason'},{status:400})]) {
+    const h=host(response)
+    await assert.rejects(h.probe(),h.api.LoginRejected)
+    h.check([token])
+  }
+  for (const replies of [[Response.json({errcode:10007},{status:503})],
+    [Response.json({errcode:10001},{status:429})],[{error:'PRIVATE_unknown'}],
+    [login,{errcode:10007}],[login,page(key),new Response(null,{status:401})]]) {
+    const h=host(...replies)
+    await assert.rejects(h.probe(),error=>error instanceof h.api.Problem && !(error instanceof h.api.LoginRejected))
+    h.check([token,keys,probe].slice(0,replies.length))
+  }
 })
 
 test('cancellation and expiry during a response cannot return a grant or start another step', async () => {
